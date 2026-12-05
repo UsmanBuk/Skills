@@ -99,6 +99,11 @@ scripts/sync.sh                 # links every skill into the Claude Code and Cod
 `validate.sh` needs [uv](https://docs.astral.sh/uv/). It runs on every push and
 pull request too.
 
+A skill copied from elsewhere keeps a `SOURCE.md` whose `Source:` line links the
+upstream folder or file at a commit. `scripts/check-upstream.py <skills-folder>...`
+lists the copied skills whose upstream changed after that commit. It only reports;
+updating a skill is up to you.
+
 `sync.sh` replaces any skill of the same name in `~/.claude/skills` and
 `~/.agents/skills` (Codex reads the second one) with a symlink into this repo, so an
 edit here is live at once. `targets.conf` limits a skill to one tool; an unlisted skill
@@ -122,7 +127,7 @@ skills/<name>/SKILL.md        one folder per skill
 private-skills/<name>/        your own unpublished skills (git-ignored)
 targets.conf                  which tools sync.sh links a skill into
 .claude-plugin/               plugin manifest, read by both Claude Code and Codex
-scripts/                      new-skill.sh, validate.sh, sync.sh
+scripts/                      new-skill.sh, validate.sh, sync.sh, check-upstream.py
 .github/workflows/            runs validate.sh in CI
 ```
 
