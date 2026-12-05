@@ -28,6 +28,8 @@ that reads `skills/<name>/SKILL.md`. Each skill follows the
   through the Context7 MCP before using a library.
 - [`isolated-worktree-db`](skills/isolated-worktree-db/SKILL.md): a git worktree with
   its own database and Docker Compose project, cleaned up safely.
+- [`karpathy-guidelines`](skills/karpathy-guidelines/SKILL.md): guidelines against
+  common LLM coding mistakes (for Codex; Claude Code has the plugin).
 
 ### Credits
 
@@ -35,6 +37,8 @@ that reads `skills/<name>/SKILL.md`. Each skill follows the
 Lauren Tan ([poteto/plugins](https://github.com/poteto/plugins)), MIT; each folder keeps
 its licence or source note. `old-coder` and parts of `gauntlet` are adapted from
 [AmazingAng/old-coder](https://github.com/AmazingAng/old-coder), MIT.
+`karpathy-guidelines` is by Forrest Chang
+([forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills)), MIT.
 
 ### Leader start-up hook
 
