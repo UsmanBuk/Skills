@@ -27,7 +27,7 @@
     },
     "atlassian": {
       "package": "mcp-remote",
-      "version": "0.1.13",
+      "version": "0.17.4",
       "bin": "mcp-remote",
       "args": ["https://mcp.atlassian.com/v1/mcp"]
     }
