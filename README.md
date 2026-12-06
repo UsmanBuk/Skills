@@ -15,19 +15,12 @@ that reads `skills/<name>/SKILL.md`. Each skill follows the
 - [`create-verification-skill`](skills/create-verification-skill/SKILL.md) and
   [`maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md): give a
   project its own skill for driving the app the way a user does, and keep it honest.
-- [`old-coder`](skills/old-coder/SKILL.md): evidence-first development, with an
-  executable spec and checks around the implementation.
-- [`bugfix`](skills/bugfix/SKILL.md): ticket to verified fix for one bug.
 - [`simplify`](skills/simplify/SKILL.md): simplify code without changing what it does
   (for Codex; Claude Code has its own `/simplify`).
 - [`deslop`](skills/deslop/SKILL.md) and [`unslop`](skills/unslop/SKILL.md): remove
   AI slop from code and AI tells from writing.
-- [`claude-fable-review`](skills/claude-fable-review/SKILL.md): have Codex ask Claude to
-  review its work.
 - [`context7-docs`](skills/context7-docs/SKILL.md): look up current library docs
   through the Context7 MCP before using a library.
-- [`isolated-worktree-db`](skills/isolated-worktree-db/SKILL.md): a git worktree with
-  its own database and Docker Compose project, cleaned up safely.
 - [`karpathy-guidelines`](skills/karpathy-guidelines/SKILL.md): guidelines against
   common LLM coding mistakes (for Codex; Claude Code has the plugin).
 
@@ -35,7 +28,7 @@ that reads `skills/<name>/SKILL.md`. Each skill follows the
 
 `create-verification-skill`, `maintain-verification-skill`, `deslop` and `unslop` are by
 Lauren Tan ([poteto/plugins](https://github.com/poteto/plugins)), MIT; each folder keeps
-its licence or source note. `old-coder` and parts of `gauntlet` are adapted from
+its licence or source note. Parts of `gauntlet` are adapted from
 [AmazingAng/old-coder](https://github.com/AmazingAng/old-coder), MIT.
 `karpathy-guidelines` is by Forrest Chang
 ([forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills)), MIT.
