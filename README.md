@@ -6,6 +6,8 @@ that reads `skills/<name>/SKILL.md`. Each skill follows the
 
 ## Skills
 
+In [`skills/`](skills), for Claude Code and Codex:
+
 - [`leader`](skills/leader/SKILL.md): lead other agent sessions from one chat. When
   to hand work off, how to brief a worker, how to watch it and how to verify its
   result. Includes a roll call script for chats that run in tmux, and a Claude Code
@@ -23,10 +25,18 @@ that reads `skills/<name>/SKILL.md`. Each skill follows the
   AI slop from code and AI tells from writing.
 - [`plain`](skills/plain/SKILL.md): write or rewrite text in the manner of Simplified
   Technical English (ASD-STE100), on request: short active sentences, one name per thing.
-- [`context7-docs`](skills/context7-docs/SKILL.md): look up current library docs
+
+In [`codex/skills/`](codex/skills), for Codex only, because Claude Code has its own
+version of each or is the tool being called:
+
+- [`claude-fable-review`](codex/skills/claude-fable-review/SKILL.md): have Codex ask
+  Claude to review its work, and check that a full review came back.
+- [`simplify`](codex/skills/simplify/SKILL.md): simplify code without changing what it
+  does. Claude Code has its own `/simplify`.
+- [`context7-docs`](codex/skills/context7-docs/SKILL.md): look up current library docs
   through the Context7 MCP before using a library.
-- [`karpathy-guidelines`](skills/karpathy-guidelines/SKILL.md): guidelines against
-  common LLM coding mistakes (for Codex; Claude Code has the plugin).
+- [`karpathy-guidelines`](codex/skills/karpathy-guidelines/SKILL.md): guidelines against
+  common LLM coding mistakes. Claude Code has the plugin.
 
 ### Credits
 
@@ -63,7 +73,8 @@ skills and which agents you want:
 npx skills add UsmanBuk/skills
 ```
 
-Add `--skill <name>` for one skill, or `-a codex` to target one agent.
+Add `--skill <name>` for one skill, or `-a codex` to target one agent. The list it
+shows includes the Codex-only skills: leave those out for any other agent.
 
 As a Claude Code plugin:
 
@@ -72,11 +83,13 @@ As a Claude Code plugin:
 /plugin install usmanbuk@usmanbuk-skills
 ```
 
-As a Codex plugin, from the same manifest:
+As Codex plugins, from the same manifest. `usmanbuk` is the `skills/` folder and
+`usmanbuk-codex` is the `codex/skills/` folder:
 
 ```bash
 codex plugin marketplace add UsmanBuk/skills
 codex plugin add usmanbuk@usmanbuk-skills
+codex plugin add usmanbuk-codex@usmanbuk-skills
 ```
 
 Or copy a skill folder by hand into `~/.claude/skills/` for Claude Code or
@@ -88,9 +101,10 @@ places.
 ## Add a skill
 
 ```bash
-scripts/new-skill.sh my-skill   # creates skills/my-skill/SKILL.md
-scripts/validate.sh             # checks every skill against the spec
-scripts/sync.sh                 # links every skill into the Claude Code and Codex folders
+scripts/new-skill.sh my-skill          # creates skills/my-skill/SKILL.md
+scripts/new-skill.sh my-skill codex    # creates codex/skills/my-skill/SKILL.md
+scripts/validate.sh                    # checks every skill against the spec
+scripts/sync.sh                        # links every skill into the Claude Code and Codex folders
 ```
 
 `validate.sh` needs [uv](https://docs.astral.sh/uv/). It runs on every push and
@@ -103,9 +117,10 @@ updating a skill is up to you.
 
 `sync.sh` replaces any skill of the same name in `~/.claude/skills` and
 `~/.agents/skills` (Codex reads the second one) with a symlink into this repo, so an
-edit here is live at once. `targets.conf` limits a skill to one tool; an unlisted skill
-goes to both. It also links skills from `private-skills/`, which is git-ignored, for
-skills that stay on your own machine.
+edit here is live at once. A skill in `skills/` goes to both tools and a skill in
+`codex/skills/` goes to Codex only. It also links skills from `private-skills/`, which
+is git-ignored, for skills that stay on your own machine. `targets.conf` limits a skill
+in `skills/` or `private-skills/` to one tool, or to none.
 
 The spec rules that trip people up:
 
@@ -120,9 +135,11 @@ The spec rules that trip people up:
 ## Layout
 
 ```
-skills/<name>/SKILL.md        one folder per skill
+skills/<name>/SKILL.md        one folder per skill, for Claude Code and Codex
+codex/skills/<name>/SKILL.md  skills for Codex only
 private-skills/<name>/        your own unpublished skills (git-ignored)
-targets.conf                  which tools sync.sh links a skill into
+targets.conf                  which tools sync.sh links a skill into, where the folder doesn't say
+skills.sh.json                tells the skills CLI to look in codex/skills/ too
 .claude-plugin/               plugin manifest, read by both Claude Code and Codex
 scripts/                      new-skill.sh, validate.sh, sync.sh, check-upstream.py
 .github/workflows/            runs validate.sh in CI

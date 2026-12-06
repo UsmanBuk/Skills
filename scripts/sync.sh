@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Link every skill in this repo into the local agent skill folders.
 # The repo is the source of truth: the folders get symlinks, so an edit here is live at once.
-# skills/ is public; private-skills/ is git-ignored and deployed the same way.
-# targets.conf limits a skill to some tools; an unlisted skill goes to both.
+# skills/ is public and goes to both tools; codex/skills/ is public and goes to Codex only.
+# private-skills/ is git-ignored and deployed like skills/.
+# targets.conf limits a skill in skills/ or private-skills/ to some tools.
 set -euo pipefail
 shopt -s nullglob
 
@@ -18,10 +19,10 @@ targets_for() {
   echo "${t:-claude codex}"
 }
 
-for skill in "$REPO_DIR"/skills/*/ "$REPO_DIR"/private-skills/*/; do
+for skill in "$REPO_DIR"/skills/*/ "$REPO_DIR"/codex/skills/*/ "$REPO_DIR"/private-skills/*/; do
   skill="${skill%/}"
   name="$(basename "$skill")"
-  want=" $(targets_for "$name") "
+  if [[ $skill == "$REPO_DIR"/codex/* ]]; then want=" codex "; else want=" $(targets_for "$name") "; fi
   for tool in claude codex; do
     dest="${DIRS[$tool]}/$name"
     if [[ $want == *" $tool "* ]]; then

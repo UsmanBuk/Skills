@@ -1,12 +1,21 @@
 {
   "name": "usmanbuk-skills",
-  "owner": { "name": "Usman Bukhari" },
-  "metadata": { "description": "Agent skills by Usman Bukhari" },
+  "owner": {
+    "name": "Usman Bukhari"
+  },
+  "metadata": {
+    "description": "Agent skills by Usman Bukhari"
+  },
   "plugins": [
     {
       "name": "usmanbuk",
       "source": "./",
-      "description": "Every skill in the skills/ folder of this repo"
+      "description": "Every skill in the skills/ folder of this repo, for Claude Code and Codex"
+    },
+    {
+      "name": "usmanbuk-codex",
+      "source": "./codex",
+      "description": "The Codex-only skills in the codex/skills/ folder of this repo"
     }
   ]
 }

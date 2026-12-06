@@ -6,7 +6,7 @@ shopt -s nullglob
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 fail=0
-skills=(skills/*/)
+skills=(skills/*/ codex/skills/*/)
 for dir in "${skills[@]}"; do
   uvx --quiet --from skills-ref==0.1.1 agentskills validate "$dir" || fail=1
 done
