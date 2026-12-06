@@ -4,9 +4,10 @@ description: >-
   Write or rewrite text in the manner of Simplified Technical English
   (ASD-STE100), with short active sentences and one name per thing. Use only
   when the user types /plain or asks for plain as a writing style by name, as
-  in "in plain", "plain version", "make this plain", "plain this" or "say it
-  plain". Do not use for "plain text" as a file or output format, or for a
-  message someone sends in their own voice.
+  in "in plain", "in plain English", "plain version", "make this plain",
+  "plain this", "say it plain" or "tell me plainly". Do not use for "plain
+  text" as a file or output format, or for a message someone sends in their
+  own voice.
 ---
 
 # Plain
