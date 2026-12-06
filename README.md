@@ -34,6 +34,8 @@ version of each or is the tool being called:
 
 - [`fable-review`](codex/skills/fable-review/SKILL.md): have Codex ask
   Claude to review its work, and check that a full review came back.
+- [`worktree`](codex/skills/worktree/SKILL.md): a git worktree with its own database,
+  Docker Compose project and ports, set up from committed code and cleaned up safely.
 - [`simplify`](codex/skills/simplify/SKILL.md): simplify code without changing what it
   does. Claude Code has its own `/simplify`.
 - [`context7-docs`](codex/skills/context7-docs/SKILL.md): look up current library docs
