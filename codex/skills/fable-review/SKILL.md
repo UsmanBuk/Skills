@@ -1,5 +1,5 @@
 ---
-name: claude-fable-review
+name: fable-review
 description: Invoke Claude Fable 5 reliably for code review and verification. Use this skill whenever the user asks to ask Claude, get a Claude review, use Claude for verification, invoke Fable or Fable 5, compare another review with Claude, or diagnose an incomplete Claude CLI review. Force the canonical Fable route, validate the resolved model, allow enough time for substantive review, and reject opening-only responses.
 ---
 

@@ -29,7 +29,7 @@ In [`skills/`](skills), for Claude Code and Codex:
 In [`codex/skills/`](codex/skills), for Codex only, because Claude Code has its own
 version of each or is the tool being called:
 
-- [`claude-fable-review`](codex/skills/claude-fable-review/SKILL.md): have Codex ask
+- [`fable-review`](codex/skills/fable-review/SKILL.md): have Codex ask
   Claude to review its work, and check that a full review came back.
 - [`simplify`](codex/skills/simplify/SKILL.md): simplify code without changing what it
   does. Claude Code has its own `/simplify`.
