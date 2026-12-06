@@ -1,11 +1,13 @@
 ---
-name: worktree
-description: Create, run, and safely clean up an isolated Git worktree with its own local database, Docker Compose project, ports, and runtime configuration. Use whenever experimental or parallel development must start from committed main without inheriting another agent's uncommitted changes, especially when the work needs database migrations, seeded/cloned data, a local server, or disposable containers.
+name: worktree-db
+description: Give a Git worktree its own local database, Docker Compose project, ports, and runtime configuration, and clean them up safely. Claude Code and Codex can make a worktree themselves, but it still shares the main checkout's database and ports. Use whenever experimental or parallel work in a worktree needs database migrations, seeded/cloned data, a local server, or disposable containers, or must not touch the database another checkout is using.
 ---
 
-# Isolated Worktree and Database
+# Worktree with its own database
 
 Create a disposable development environment that cannot modify the primary worktree's uncommitted files or share its database accidentally. Adapt commands to the repository's existing tooling; isolation guarantees matter more than a particular Compose layout.
+
+A worktree isolates files only. Claude Code (`claude --worktree`, its worktree tool) and Codex (`codex --worktree`, `/worktree`) both make one, and neither gives it a database, containers or ports of its own. That part is this skill's job.
 
 ## Establish the boundary
 
@@ -15,13 +17,13 @@ Create a disposable development environment that cannot modify the primary workt
 4. Default the base to the committed `main` HEAD unless the user names another committed ref. Resolve and record the exact commit SHA.
 5. Choose unique, explicit identifiers for the worktree path, branch, Compose project, database name, container resources, and host ports. Never reuse the primary environment's identifiers.
 
-Use a sibling worktree path such as `<repo>-<slug>` and a branch such as `experiment/<slug>`. Create it from the recorded commit, not from working-tree contents:
+If you are already in a worktree made for this work, use it. Otherwise make one the way the project's instructions say, or with your tool's own worktree feature if they say nothing. With neither, use a sibling path such as `<repo>-<slug>` and a branch such as `experiment/<slug>`, created from the recorded commit, not from working-tree contents:
 
 ```bash
 git worktree add -b experiment/<slug> /absolute/path/<repo>-<slug> <base-commit>
 ```
 
-Do not force, overwrite, or delete an existing path or branch to make this command succeed. Pick a new slug or stop and explain the collision.
+Do not force, overwrite, or delete an existing path or branch to make this command succeed. Pick a new slug or stop and explain the collision. However the worktree was made, record how, because cleanup removes it the same way.
 
 ## Isolate the database
 
@@ -34,8 +36,9 @@ Inspect the project first, then use its native database tooling where possible.
 - Reuse local secrets only through an existing ignored environment mechanism. Never copy secrets into tracked files or print them.
 - Prefer migrations plus project seeds for an empty database. If representative local data is required, clone only an authorized local development database with the database's dump/restore tooling. Never infer permission to copy production data.
 - Set both application and test database URLs explicitly. Verify them before migrations, jobs, tests, or servers run.
+- A new worktree can arrive with the primary's environment files already in it (Claude Code copies the ignored files a project lists in `.worktreeinclude`). Treat any database URL, port or Compose project name in a copied file as the primary's until you have changed it.
 
-Create a small untracked `.codex-isolation.json` manifest in the worktree containing the non-secret identifiers needed for exact cleanup: primary path, worktree path, branch, base commit, Compose file/project, service names, database name, host ports, and any server PID/session identifier. Do not store passwords or full credential-bearing URLs.
+Create a small untracked `.worktree-db.json` manifest in the worktree containing the non-secret identifiers needed for exact cleanup: primary path, worktree path, how the worktree was made, branch, base commit, Compose file/project, service names, database name, host ports, and any server PID/session identifier. Do not store passwords or full credential-bearing URLs.
 
 ## Verify before development
 
@@ -64,7 +67,7 @@ Clean up only when the user asks. Read the manifest and independently verify eac
 2. Run Compose `down` using the exact worktree Compose file and exact project name. Include volumes only when the user has asked to discard the isolated database.
 3. Verify that no containers or volumes carrying that Compose project label remain.
 4. Inspect the experimental worktree status and state clearly if uncommitted work will be irrecoverably discarded. Preserve or commit it only if the user requests that.
-5. Remove the exact absolute worktree path through `git worktree remove`; use `--force` only when explicit deletion includes uncommitted experiment files.
+5. Remove the worktree the way it was made: through the tool's own removal for a worktree the tool made, and through `git worktree remove` on the exact absolute path for one you made. Use `--force` only when explicit deletion includes uncommitted experiment files.
 6. Prune stale worktree metadata and verify the primary worktree status is unchanged.
 7. Keep the experiment branch by default. Delete it only when the user explicitly requests branch deletion.
 

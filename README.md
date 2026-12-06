@@ -21,6 +21,9 @@ In [`skills/`](skills), for Claude Code and Codex:
 - [`create-verification-skill`](skills/create-verification-skill/SKILL.md) and
   [`maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md): give a
   project its own skill for driving the app the way a user does, and keep it honest.
+- [`worktree-db`](skills/worktree-db/SKILL.md): give a git worktree its own database,
+  Docker Compose project and ports, and clean them up safely. The worktree itself comes
+  from the tool; this covers what the built-in worktrees leave shared.
 - [`deslop`](skills/deslop/SKILL.md) and [`unslop`](skills/unslop/SKILL.md): remove
   AI slop from code and AI tells from writing.
 - [`write-like-me`](skills/write-like-me/SKILL.md): draft a message in my own voice, from
@@ -34,8 +37,6 @@ version of each or is the tool being called:
 
 - [`fable-review`](codex/skills/fable-review/SKILL.md): have Codex ask
   Claude to review its work, and check that a full review came back.
-- [`worktree`](codex/skills/worktree/SKILL.md): a git worktree with its own database,
-  Docker Compose project and ports, set up from committed code and cleaned up safely.
 - [`simplify`](codex/skills/simplify/SKILL.md): simplify code without changing what it
   does. Claude Code has its own `/simplify`.
 - [`context7-docs`](codex/skills/context7-docs/SKILL.md): look up current library docs

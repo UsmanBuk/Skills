@@ -1,0 +1,4 @@
+interface:
+  display_name: "Worktree + DB"
+  short_description: "Give a worktree its own database and ports"
+  default_prompt: "Use $worktree-db to give this Git worktree its own local database, Compose project and ports for this experiment."
