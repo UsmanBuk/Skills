@@ -21,6 +21,8 @@ that reads `skills/<name>/SKILL.md`. Each skill follows the
   project its own skill for driving the app the way a user does, and keep it honest.
 - [`deslop`](skills/deslop/SKILL.md) and [`unslop`](skills/unslop/SKILL.md): remove
   AI slop from code and AI tells from writing.
+- [`plain`](skills/plain/SKILL.md): write or rewrite text in the manner of Simplified
+  Technical English (ASD-STE100), on request: short active sentences, one name per thing.
 - [`context7-docs`](skills/context7-docs/SKILL.md): look up current library docs
   through the Context7 MCP before using a library.
 - [`karpathy-guidelines`](skills/karpathy-guidelines/SKILL.md): guidelines against
