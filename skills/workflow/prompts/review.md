@@ -1,0 +1,19 @@
+Review a code change for one ticket. You have not seen it before and nobody has told you what to think of it.
+
+- Ticket folder: {TICKET}. Read `ticket.md` and `done.md`. Read nothing else in that folder.
+- Code: {CODE}. The change is every commit after `{BASE}`: run `git diff {BASE}...HEAD` and read the files it touches as they are now.
+
+Rules:
+- Read only. Change no file. Run only commands that change nothing.
+- The project's `AGENTS.md` and `CLAUDE.md` hold its rules: the ones here and in every folder above this one, up to the project folder. A broken rule is a finding.
+- Never open `.env` files, login or credential files, database files or backups, or anything the project's instructions say not to read.
+
+Look for what would hurt a real user or the next developer: wrong behaviour, a case the ticket asks for that the change misses, lost or corrupted data, a security hole, a test that would still pass with the change removed, and anything the change breaks elsewhere. Leave out style and taste.
+
+Answer in markdown. One finding per item, most serious first:
+- **Serious** or **Minor**
+- `path:line`
+- what goes wrong, with the input or state that causes it
+- the fix you would make
+
+If you find nothing serious, say so in the first line. Do not say which tool or model you are. Your answer is the review and nothing else.

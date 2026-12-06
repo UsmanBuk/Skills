@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Start one fresh, read-only agent for a ticket. It gets paths and reads the files itself.
+#   fresh.sh plan|review-claude|review-codex|verdict <ticket-folder> <code-folder> [base-commit]
+# The answer goes to <ticket-folder>/<role>.md and the agent's log beside it. An answer from an
+# earlier run is kept as <role>-1.md, <role>-2.md and so on.
+# The prompt is prompts/<role>.md with the paths filled in. Nothing else is added to it.
+set -euo pipefail
+role="$1" ticket="$(realpath "$2")" code="$(realpath "$3")" base="${4:-}"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+case "$role" in
+  plan)                  template=plan    tool=claude effort=xhigh ;;
+  review-claude)         template=review  tool=claude effort=high ;;
+  review-codex)          template=review  tool=codex  effort=high ;;
+  verdict)               template=verdict tool=claude effort=high ;;
+  *) echo "fresh.sh: unknown role $role" >&2; exit 2 ;;
+esac
+[[ -f $ticket/ticket.md ]] || { echo "fresh.sh: no ticket.md in $ticket" >&2; exit 2; }
+[[ $template == plan || -n $base ]] || { echo "fresh.sh: $role needs the base commit" >&2; exit 2; }
+
+out="$ticket/$role.md" log="$ticket/$role.log"
+prompt="$(sed -e "s|{TICKET}|$ticket|g" -e "s|{CODE}|$code|g" -e "s|{BASE}|$base|g" "$here/prompts/$template.md")"
+if [[ -e $out ]]; then
+  n=1; while [[ -e $ticket/$role-$n.md ]]; do n=$((n + 1)); done
+  mv "$out" "$ticket/$role-$n.md"
+  [[ ! -e $log ]] || mv "$log" "$ticket/$role-$n.log"
+fi
+cd "$code"
+
+if [[ $tool == codex ]]; then
+  # The native binary and its flags are the ones the machine instructions give.
+  { read -r root; read -r bin; } < <("$HOME/.local/bin/codex-native")
+  env -u CODEX_MANAGED_BY_BUN -u CODEX_MANAGED_BY_PNPM -u CODEX_MANAGED_BY_VITE_PLUS \
+    CODEX_MANAGED_PACKAGE_ROOT="$root" CODEX_MANAGED_BY_NPM=1 \
+    "$bin" exec --skip-git-repo-check -s read-only -c model_reasoning_effort="$effort" \
+    -C "$code" -o "$out" "$prompt" < /dev/null > "$log" 2>&1
+else
+  # FRESH_MODEL=opus is the fallback when Fable is out on every account.
+  model="${FRESH_MODEL:-fable}"
+  profile="$(python3 "$HOME/.local/share/ai-limits/autoswitch.py" start optimus --model "$model" 2>/dev/null || true)"
+  if [[ -z $profile || $profile == optimus ]]; then config="$HOME/.claude"; else config="$HOME/.claude-$profile"; fi
+  # The agent gets two tools, Read and Bash, and no connectors, so it can't reach Jira, a drive,
+  # a browser or another agent. Its shell runs in a sandbox that can't write to the code or the
+  # ticket folder. Hooks are off, because a start-up hook's text would end up in the answer.
+  # A CLAUDE.local.md in a folder above the code holds that project's credentials. These agents
+  # log in to nothing, so it is not loaded for them and neither Read nor the shell can open it.
+  settings="$(python3 - "$code" "$ticket" <<'PY'
+import json, sys
+from pathlib import Path
+
+code, ticket = sys.argv[1:]
+private = [str(folder / "CLAUDE.local.md") for folder in (Path(code), *Path(code).parents)
+           if (folder / "CLAUDE.local.md").is_file()]
+print(json.dumps({
+    "disableAllHooks": True,
+    "claudeMdExcludes": private,
+    "permissions": {"deny": [f"Read(/{path})" for path in private]},
+    "sandbox": {"enabled": True, "autoAllowBashIfSandboxed": True, "allowUnsandboxedCommands": False,
+                "failIfUnavailable": True,
+                "filesystem": {"denyWrite": [code, ticket], "denyRead": private}},
+}))
+PY
+)"
+  CLAUDE_CONFIG_DIR="$config" claude -p "$prompt" --model "$model" --effort "$effort" \
+    --permission-mode bypassPermissions --tools Bash Read --strict-mcp-config \
+    --settings "$settings" --output-format stream-json --verbose < /dev/null > "$log" 2>&1
+  python3 - "$log" > "$out" <<'PY'
+import json, sys
+result = None
+for line in open(sys.argv[1]):
+    try:
+        entry = json.loads(line)
+    except ValueError:
+        continue
+    if entry.get("type") == "result" and not entry.get("is_error"):
+        result = entry.get("result")
+if not result:
+    sys.exit("fresh.sh: the agent gave no answer; see its log")
+print(result)
+PY
+fi
+[[ -s $out ]] || { echo "fresh.sh: $out is empty; see $log" >&2; exit 1; }
+echo "$out"

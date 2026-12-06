@@ -1,0 +1,41 @@
+# Testing the workflow
+
+A dry run of the whole skill on a throwaway project, so a change to `SKILL.md`, `fresh.sh` or a
+prompt can be tried before a real ticket meets it. Each run is a real worker with real models:
+a full ticket takes about half an hour and spends Fable and Codex allowance.
+
+- `make-project.sh <folder>` builds the project: one repo (a tiny command-line shop, standard
+  library only), its own rules in `AGENTS.md`, its own `verify-shop` skill, and two tickets.
+- `run-worker.sh claude|codex <folder> <ticket>` starts a headless worker on a ticket and keeps
+  its transcript and its report in the project folder. The worker has full access, as a worker
+  chat does, so the script refuses any folder that `make-project.sh` didn't build.
+- `check.py <folder> <ticket> <transcript> [--decision]` reads what the worker left and prints a
+  pass or fail for each thing the skill asks for.
+
+## The three runs
+
+| Run | Ticket | What it shows |
+|---|---|---|
+| Claude worker, full | `SHOP-1`, a clear bug | all eight steps, start to verdict |
+| Codex worker, full | `SHOP-1` | the same steps when Codex is the builder |
+| Decision | `SHOP-2`, which leaves a choice open | the worker stops after the plan and asks |
+
+```bash
+runs=<an empty folder outside any repo>
+./make-project.sh $runs/full-claude && ./run-worker.sh claude $runs/full-claude SHOP-1
+./check.py $runs/full-claude SHOP-1 $runs/full-claude/worker-SHOP-1.jsonl
+
+./make-project.sh $runs/full-codex && WORKER_MODEL=gpt-6.2-sol ./run-worker.sh codex $runs/full-codex SHOP-1
+./check.py $runs/full-codex SHOP-1 $runs/full-codex/worker-SHOP-1.jsonl
+
+./make-project.sh $runs/decision && ./run-worker.sh codex $runs/decision SHOP-2
+./check.py $runs/decision SHOP-2 $runs/decision/worker-SHOP-2.jsonl --decision
+```
+
+## What the checks can't see
+
+- Read the worker's report (`worker-<ticket>.report.md`) yourself: `check.py` doesn't judge it.
+- A headless worker can't message a leader and wait, so its prompt has one more sentence than a
+  leader's one line. The round trip through a leader's chat is not tested here.
+- One run of a ticket takes one path. If no verdict comes back `NOT VERIFIED`, the loop back to
+  the build was not tested in that run.
