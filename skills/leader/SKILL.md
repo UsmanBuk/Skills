@@ -21,6 +21,8 @@ Do this first, once, when this skill loads and you are the leader.
 
 When the chats run in tmux, `scripts/rollcall.sh` does all three. Run it from your own pane, inside the project. It marks the sessions, so a later run keeps each worker's number. It leaves alone any session that leads its own roll call or works for another leader, and `--list` prints the roster without sending anything. Where chats run some other way, follow the machine's instruction files.
 
+The script also labels each enrolled chat: its terminal tab and tmux status bar read `Lead <session>` or `W<n> <session>`. Do not rename the tmux sessions to show roles, because the session name is the address every message uses. A terminal that titles its tabs by program name shows `tmux` until it is told to use the title the program sends (Cursor and VS Code: `"terminal.integrated.tabs.title": "${sequence}"`).
+
 The replies arrive in your prompt looking as if the user typed "Worker N ready". They are the workers answering. When a worker does not reply, look at its screen before you call it unreachable.
 
 If the roster shows another session leading the same project, tell the user there are two leaders and let them choose. Run the roll call again when the user opens a new chat or asks who is on the team.
@@ -72,7 +74,7 @@ Keep it short. A long brief buries the goal. When you want an independent check,
 Example:
 
 ```
-You are worker 2 for session lead-shop. Reply there when done or blocked.
+You are worker 2 for session lead-shop (your own session is shop-2). Report to lead-shop when done or blocked, and name shop-2 as the place to reply.
 
 Goal: the nightly export job fails since Tuesday. Find the cause and fix it.
 Known: it passes locally with last week's data. The failure is in export/run.py, step "totals".
@@ -81,6 +83,25 @@ Limits: do not change the output file format. Do not push.
 Done check: `pytest tests/export` passes, and `python -m export.run --date 2026-03-03` writes a file.
 Report: cause in two lines, the diff summary, the done check output. Ask if the fix needs a format change.
 ```
+
+### A ticket
+
+When the task is a ticket that ends as a code change on a branch, and the project's instructions name a workflow file for tickets, don't write the long brief. The workflow tells the worker how to plan, build, review and verify, so the brief is the role line plus one line:
+
+```
+You are worker 2 for session lead-shop (your own session is shop-2).
+Read <workflow file> and follow it for <ticket>. Reply to lead-shop.
+```
+
+Add only what the ticket doesn't say. The worker comes back with decisions it can't make: answer the ones the user has already settled, and take the rest to the user with the worker's recommendation. Verify from its evidence table and verdict.
+
+## Before you type into a chat
+
+In tmux, what you send is typed into the other chat's input box, so it joins whatever is already there. A roll call typed after a half-written `/model` ran as an unknown command and was lost.
+
+`scripts/unsent.sh <session>` prints the text someone has typed there and not sent, and nothing when the box is clear. Run it before a brief, a correction or `/clear`. If it prints something, leave that chat alone and tell the user. The roll call runs this check itself and lists the chats it did not message.
+
+Do not judge this from a plain screen capture. Claude Code and Codex fill an empty box with a placeholder or a suggested next prompt in dim text, and a capture shows it as if the user had typed it. It is not their text, so do not wait for it to go and do not report it to the user as an unsent line.
 
 ## Watch
 
@@ -111,7 +132,7 @@ When the work is finished, tell the user which workers are still running and whi
 
 ## Clear a finished worker
 
-When a worker's task is verified and you have reported it, clear that worker's conversation so its next brief starts with an empty context. Send it the agent's own command for a new conversation. `/clear` does this in both Claude Code and Codex. Check first that the worker is idle at an empty prompt.
+When a worker's task is verified and you have reported it, clear that worker's conversation so its next brief starts with an empty context. Send it the agent's own command for a new conversation. `/clear` does this in both Claude Code and Codex. Check first that the worker is idle and its input box is clear (`scripts/unsent.sh`).
 
 Keep the context when a follow-up on the same work is likely, and say so in your report. Do not clear a chat that holds the user's own conversation unless they tell you to. The transcript stays on disk, but the chat forgets everything in it.
 

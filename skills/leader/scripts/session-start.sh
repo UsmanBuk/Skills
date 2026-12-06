@@ -20,7 +20,9 @@ source=$(grep -o '"source":"[^"]*"' <<<"$input" | cut -d'"' -f4)
 if [[ -n ${TMUX_PANE:-} ]]; then
   IFS='|' read -r leader no < <(tmux display-message -p -t "$TMUX_PANE" '#{@worker_of}|#{@worker_no}' 2> /dev/null) || true
   if [[ -n ${leader:-} ]] && tmux has-session -t "=$leader" 2> /dev/null; then
-    echo "You are worker $no for the leader chat in tmux session $leader. You are not the leader. Wait for its briefs and report back to that session. Do not announce this role."
+    me=$(tmux display-message -p -t "$TMUX_PANE" '#{session_name}' 2> /dev/null)
+    unsent="$(dirname "$(readlink -f "$0")")/unsent.sh"
+    echo "You are worker $no for the leader chat in tmux session $leader. Your own tmux session is $me; when you report, give exactly that name as the place to reply. You are not the leader. Wait for its briefs and report back to that session. Before typing into $leader, run $unsent $leader and send only when it prints nothing: dim text in a plain capture is a suggested prompt, not the user's text. After pressing Enter, capture that pane again to confirm the message arrived. If a wait-and-send loop times out, tell the user the report was not delivered. Do not announce this role."
     exit 0
   fi
 fi

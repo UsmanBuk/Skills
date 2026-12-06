@@ -9,6 +9,8 @@
 # The marks are tmux session options, so they go away when a session ends:
 #   @leads <project dir>  on the leader
 #   @worker_of <leader>   and  @worker_no <n>  on each worker
+# Each enrolled session's terminal title and status bar then show its role:
+# "Lead <session>" or "W<n> <session>".
 # A session that leads, or that works for another live leader, is left alone.
 # So is one the user excluded:  tmux set-option -t '=<session>:' @rollcall_skip 1
 set -euo pipefail
@@ -18,7 +20,17 @@ list_only=""; [[ ${1:-} == --list ]] && list_only=1
 me=$(tmux display-message -p -t "$TMUX_PANE" '#{session_name}')
 root=$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)
 
-declare -A number=() note=()
+# Show the role in the session's terminal title and status bar. The format reads
+# the marks, so the label follows them.
+label() {
+  local role='#{?@leads,Lead ,}#{?@worker_no,W#{@worker_no} ,}#{session_name}'
+  tmux set-option -t "=$1:" set-titles on
+  tmux set-option -t "=$1:" set-titles-string "$role"
+  tmux set-option -t "=$1:" status-left "[$role] "
+  tmux set-option -t "=$1:" status-left-length 40
+}
+
+declare -A number=() note=() held=()
 sessions=() taken=" "
 while IFS='|' read -r s path pid leads worker_of worker_no skip; do
   [[ $s == "$me" || -n ${note[$s]:-} ]] && continue
@@ -49,12 +61,22 @@ done
 if [[ -z $list_only ]]; then
   call=$RANDOM   # in each reply, so an old reply still on screen is not counted
   tmux set-option -t "=$me:" @leads "$root"
+  label "$me"
   for s in "${sessions[@]}"; do
     [[ -n ${number[$s]:-} ]] || continue
     k=${number[$s]}
+    # typing now would join the roll call onto text the user has not sent
+    typed=$("$(dirname "$0")/unsent.sh" "$s")
+    if [[ -n $typed ]]; then
+      held[$s]="not messaged, its prompt holds unsent text: ${typed:0:40}"
+      note[$s]=${held[$s]}
+      continue
+    fi
     tmux set-option -t "=$s:" @worker_of "$me"
     tmux set-option -t "=$s:" @worker_no "$k"
-    msg="Roll call from the leader chat for this project (tmux session $me), sent at the user's request. You are worker $k for this leader. This is not a task and it changes nothing about what you are doing with the user: carry on, and expect briefs from session $me later. Confirm now with two separate commands, one second apart: tmux send-keys -t '=$me:' -l 'Worker $k ready ($s, call $call). ' and then: tmux send-keys -t '=$me:' Enter"
+    label "$s"
+    unsent_abs="$(cd "$(dirname "$0")" && pwd)/unsent.sh"
+    msg="Roll call from the leader chat for this project (tmux session $me), sent at the user's request. You are worker $k for this leader. This is not a task and it changes nothing about what you are doing with the user: carry on, and expect briefs from session $me later. Before you type into $me, run $unsent_abs $me and wait until it prints nothing (dim text in a capture is a suggestion, not typed text). Confirm now with two separate commands, one second apart: tmux send-keys -t '=$me:' -l 'Worker $k ready ($s, call $call). ' and then: tmux send-keys -t '=$me:' Enter"
     tmux send-keys -t "=$s:" -l "$msg"
     sleep 1
     tmux send-keys -t "=$s:" Enter
@@ -65,7 +87,7 @@ if [[ -z $list_only ]]; then
     screen=$(tmux capture-pane -p -J -t "$TMUX_PANE" | tr -s '[:space:]' ' ')
     waiting=0
     for s in "${sessions[@]}"; do
-      [[ -n ${number[$s]:-} ]] || continue
+      [[ -n ${number[$s]:-} && -z ${held[$s]:-} ]] || continue
       if [[ $screen == *"Worker ${number[$s]} ready ($s, call $call)"* ]]; then
         note[$s]="replied"
       else
