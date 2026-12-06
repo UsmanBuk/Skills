@@ -23,6 +23,9 @@ In [`skills/`](skills), for Claude Code and Codex:
   project its own skill for driving the app the way a user does, and keep it honest.
 - [`deslop`](skills/deslop/SKILL.md) and [`unslop`](skills/unslop/SKILL.md): remove
   AI slop from code and AI tells from writing.
+- [`write-like-me`](skills/write-like-me/SKILL.md): draft a message in my own voice, from
+  recent samples of my writing in Slack and Gmail. It is written for me: to use it, change
+  the name, the Slack member id and the fallback profile to yours.
 - [`plain`](skills/plain/SKILL.md): write or rewrite text in the manner of Simplified
   Technical English (ASD-STE100), on request: short active sentences, one name per thing.
 
