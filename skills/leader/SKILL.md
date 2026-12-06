@@ -57,6 +57,16 @@ Enrolment is not a brief. A chat that is partway through its own conversation wi
 
 How to list, start, message and read other sessions depends on the machine. Look for the recipe in the machine's instruction files (CLAUDE.md, AGENTS.md). If there is none, tell the user and use subagents.
 
+## Which model does what
+
+The leader writes the briefs, judges what comes back and answers to the user, so it runs on the strongest model the user has. A worker has a brief and a done check to work against, so the tier below is enough, and it is cheaper and faster.
+
+- When you start a worker, start it on a worker model unless the task needs the strongest one.
+- For an independent check, prefer a worker from a different vendor to one on your own model.
+- If the machine's instruction files name the leader models and yours is not one of them, tell the user once, and lead if they still want you to.
+
+Model names change often, so this skill names none. Take them from the machine's instruction files. If those name none, treat the newest top model of each vendor as a leader model and the tier below it as a worker model.
+
 ## Write the brief
 
 The worker knows only what you send. Write for a capable colleague who has seen none of this conversation.
