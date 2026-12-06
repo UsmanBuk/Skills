@@ -19,8 +19,6 @@ that reads `skills/<name>/SKILL.md`. Each skill follows the
 - [`create-verification-skill`](skills/create-verification-skill/SKILL.md) and
   [`maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md): give a
   project its own skill for driving the app the way a user does, and keep it honest.
-- [`simplify`](skills/simplify/SKILL.md): simplify code without changing what it does
-  (for Codex; Claude Code has its own `/simplify`).
 - [`deslop`](skills/deslop/SKILL.md) and [`unslop`](skills/unslop/SKILL.md): remove
   AI slop from code and AI tells from writing.
 - [`context7-docs`](skills/context7-docs/SKILL.md): look up current library docs
