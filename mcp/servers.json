@@ -1,0 +1,35 @@
+{
+  "_readme": "The MCP servers scripts/mcp-setup.py adds to Claude Code and Codex. A remote server has a url. A local server is an npm package at a pinned version, run from its bin. No logins and no keys: bearer_token_env names the environment variable that holds a key.",
+  "servers": {
+    "context7": {
+      "url": "https://mcp.context7.com/mcp",
+      "bearer_token_env": "CONTEXT7_API_KEY"
+    },
+    "microsoft-learn": {
+      "url": "https://learn.microsoft.com/api/mcp"
+    },
+    "aws-knowledge": {
+      "url": "https://knowledge-mcp.global.api.aws"
+    },
+    "grep-app": {
+      "url": "https://mcp.grep.app"
+    },
+    "playwright": {
+      "package": "@playwright/mcp",
+      "version": "0.0.86",
+      "bin": "playwright-mcp"
+    },
+    "chrome-devtools": {
+      "package": "chrome-devtools-mcp",
+      "version": "1.13.0",
+      "bin": "chrome-devtools-mcp",
+      "args": ["--no-usage-statistics"]
+    },
+    "atlassian": {
+      "package": "mcp-remote",
+      "version": "0.1.13",
+      "bin": "mcp-remote",
+      "args": ["https://mcp.atlassian.com/v1/mcp"]
+    }
+  }
+}

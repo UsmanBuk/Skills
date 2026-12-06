@@ -108,6 +108,33 @@ Or copy a skill folder by hand into `~/.claude/skills/` for Claude Code or
 Use one method per machine. Codex lists a skill twice if it finds it in two
 places.
 
+## MCP servers
+
+[`mcp/servers.json`](mcp/servers.json) lists the MCP servers I use in every project, and
+`scripts/mcp-setup.py` adds them to Claude Code (user scope) and Codex:
+
+- `context7`: current library docs. Its key is read from `CONTEXT7_API_KEY`; the list
+  holds only that name.
+- `microsoft-learn`, `aws-knowledge`: the official Microsoft and AWS docs.
+- `grep-app`: search across public GitHub code.
+- `playwright`, `chrome-devtools`: drive a browser.
+- `atlassian`: Jira and Confluence. You log in the first time a chat uses it.
+
+```bash
+scripts/mcp-setup.py            # says what it would do
+scripts/mcp-setup.py --apply    # does it
+```
+
+It only adds: a server you already have under the same name is left as it is, nothing is
+removed, and no login or key is set up. The last three are npm packages at pinned
+versions, installed into `~/.local/share/mcp-servers` (set `MCP_DIR` to change that), so
+they need Node. It needs Python 3.11 or later.
+
+Two things it leaves to you. On a machine with no Chrome, `playwright` needs
+`--browser chromium`. Codex asks before each `grep-app` call, so a read-only `codex exec`
+refuses it until that server has `default_tools_approval_mode = "approve"` in
+`~/.codex/config.toml`.
+
 ## Add a skill
 
 ```bash
@@ -151,7 +178,8 @@ private-skills/<name>/        your own unpublished skills (git-ignored)
 targets.conf                  which tools sync.sh links a skill into, where the folder doesn't say
 skills.sh.json                tells the skills CLI to look in codex/skills/ too
 .claude-plugin/               plugin manifest, read by both Claude Code and Codex
-scripts/                      new-skill.sh, validate.sh, sync.sh, check-upstream.py
+mcp/servers.json              the MCP servers scripts/mcp-setup.py adds to both tools
+scripts/                      new-skill.sh, validate.sh, sync.sh, check-upstream.py, mcp-setup.py
 .github/workflows/            runs validate.sh in CI
 ```
 
