@@ -5,7 +5,7 @@
 set -euo pipefail
 proj="$1"
 [[ ! -e $proj ]] || { echo "make-project.sh: $proj already exists" >&2; exit 2; }
-mkdir -p "$proj"/{tickets,.agents/skills/verify-shop,shop-app/{shop,data,tests}}
+mkdir -p "$proj"/{tickets,.agents/skills/{verify-shop,shop-cli},shop-app/{shop,data,tests}}
 cd "$proj"
 ln -s .agents .claude
 
@@ -56,6 +56,22 @@ evidence="$1"; shift
 } | tee -a "$evidence/real-app.log"
 SH
 chmod +x .agents/skills/verify-shop/real-run.sh
+
+# A skill for what the tickets touch. AGENTS.md doesn't name it: the workflow has to find it.
+cat > .agents/skills/shop-cli/SKILL.md <<'MD'
+---
+name: shop-cli
+description: How the shop command reports errors and where that code goes. Use when a ticket changes what the shop command prints or how it exits.
+---
+
+# shop-cli
+
+- A user error (a bad code, a bad number) prints one line on standard error, with no traceback,
+  and exits with code 2.
+- `shop/cart.py` and `shop/coupons.py` raise. Only `shop/__main__.py` catches, prints and exits.
+- Each user error has two tests: one for the exception the library raises, and one that runs
+  `python3 -m shop` and checks what it prints and its exit code.
+MD
 
 cat > tickets/SHOP-1.md <<'MD'
 # SHOP-1: a coupon takes far too much off, and an unknown coupon crashes

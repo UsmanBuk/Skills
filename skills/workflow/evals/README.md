@@ -5,7 +5,8 @@ prompt can be tried before a real ticket meets it. Each run is a real worker wit
 a full ticket takes about half an hour and spends Fable and Codex allowance.
 
 - `make-project.sh <folder>` builds the project: one repo (a tiny command-line shop, standard
-  library only), its own rules in `AGENTS.md`, its own `verify-shop` skill, and two tickets.
+  library only), its own rules in `AGENTS.md`, its own `verify-shop` skill, a `shop-cli`
+  skill that its rules don't name, and two tickets.
 - `run-worker.sh claude|codex <folder> <ticket>` starts a headless worker on a ticket and keeps
   its transcript and its report in the project folder. The worker has full access, as a worker
   chat does, so the script refuses any folder that `make-project.sh` didn't build.

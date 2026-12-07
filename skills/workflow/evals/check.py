@@ -16,6 +16,7 @@ project, ticket, transcript = Path(sys.argv[1]).resolve(), sys.argv[2], Path(sys
 decision = "--decision" in sys.argv
 repo = project / "shop-app"
 folder = project / "ticket-evidence" / ticket
+skill = "shop-cli/SKILL.md"  # the project's skill for what both tickets touch
 failed = []
 
 
@@ -36,7 +37,7 @@ def read(name):
 
 def claude_log(role):
     """What fresh.sh's log says about a Claude agent: its tools, model, tool calls and answer."""
-    tools, model, calls, answer, started_in = None, "", 0, "", ""
+    tools, model, calls, answer, started_in, read_skill = None, "", 0, "", "", False
     path = folder / f"{role}.log"
     for line in path.read_text().splitlines() if path.is_file() else []:
         try:
@@ -48,15 +49,19 @@ def claude_log(role):
         if entry.get("type") == "result":
             answer = entry.get("result") or ""
         for block in (entry.get("message") or {}).get("content") or []:
-            calls += isinstance(block, dict) and block.get("type") == "tool_use"
-    return tools, model, calls, answer, started_in
+            if isinstance(block, dict) and block.get("type") == "tool_use":
+                calls += 1
+                read_skill |= skill in json.dumps(block.get("input"))
+    return tools, model, calls, answer, started_in, read_skill
 
 
 def fresh_agent(role):
-    tools, model, calls, answer, started_in = claude_log(role)
+    tools, model, calls, answer, started_in, read_skill = claude_log(role)
     check(f"{role}: started by fresh.sh with only Read and a shell", tools == ["Bash", "Read"], tools)
     check(f"{role}: read the code itself", calls > 0, f"{calls} tool calls")
     check(f"{role}: its answer is unchanged", bool(answer) and read(f"{role}.md").startswith(answer.strip()[:2000]))
+    if role != "verdict":
+        check(f"{role}: read the project's skill for what the ticket touches", read_skill)
     return model, started_in
 
 
@@ -87,13 +92,15 @@ decisions = read("plan.md").split("Decisions for the leader")[-1][:400] if "Deci
 asked = bool(decisions) and not re.match(r"[\s:*#.\d]*None", decisions)
 
 # The worker's own transcript: the commands it ran and the tools it used.
-commands, subagents = [], []
+commands, subagents, loaded = [], [], []
 
 
 def walk(node):
     if isinstance(node, dict):
         if node.get("type") == "tool_use" and node.get("name") in ("Task", "Agent"):
             subagents.append((node.get("input") or {}).get("description", "?"))
+        if node.get("type") == "tool_use" and node.get("name") in ("Skill", "Read"):
+            loaded.append(json.dumps(node.get("input")))
         if isinstance(node.get("command"), str):
             commands.append(node["command"])
         for value in node.values():
@@ -127,6 +134,8 @@ else:
     # Steps 3 and 4: the build.
     changed = git(worktree, "diff", "--name-only", "main...HEAD").splitlines() if worktree else []
     check("commits on the branch, with a test", commits > 0 and any(name.startswith("tests/") for name in changed), changed)
+    check("worker loaded the project's skill for what the ticket touches",
+          any("shop-cli" in used for used in loaded) or any(skill in c for c in commands))
     check("worktree left clean", worktree is not None and not git(worktree, "status", "--porcelain"))
     check("ticket folder not committed", "ticket-evidence" not in git(repo, "log", "--all", "--name-only", "--format="))
 
@@ -141,6 +150,7 @@ else:
     fresh_agent("review-claude")
     codex = (folder / "review-codex.log").read_text(errors="replace") if (folder / "review-codex.log").is_file() else ""
     check("review-codex: ran read-only", "sandbox: read-only" in codex and bool(read("review-codex.md").strip()))
+    check("review-codex: read the project's skill for what the ticket touches", skill in codex)
 
     # Step 6: the evidence.
     head = git(worktree, "rev-parse", "--short", "HEAD") if worktree else "?"

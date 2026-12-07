@@ -26,6 +26,9 @@ This file names the steps. The project says how each one is done.
   disagree, they win.
 - Where the project has a skill for a step (running its tests, launching its app, proving a
   change in it, checking a migration), use that skill for the step.
+- Where the project has a skill for what the ticket touches (a language, a framework, a cloud
+  service, a tool), load it before you write code in step 3, and name the skills you loaded in
+  the report. Where a skill and the project's instructions disagree, the instructions win.
 - Where the project says nothing, take the commands from the repo (its CI file, its package
   scripts, its README) and name the ones you used in the report.
 
@@ -64,6 +67,9 @@ answer as `<role>-1.md`. Each one takes minutes, so run it in the background and
   write to the code or the ticket folder, and no connectors. They can't open a
   `CLAUDE.local.md` above the code, where a project keeps its credentials. The Codex one runs
   read-only, and only its prompt tells it to leave credential files alone.
+- None of them can load a skill, and the project's skills are not listed to them. Their prompt
+  sends the planner and the reviewers to the project's skills folders, to read the skills that
+  cover what the ticket touches.
 - Don't start these four any other way: no subagent, no stdin-only call, no other review skill.
   (A skill you run in step 4 may start its own helpers. That is fine.)
 - If the script fails because Fable is out of quota on every account, run it again with
@@ -101,6 +107,7 @@ A Fable 5.2 planner at extra-high effort writes `plan.md`.
 ## 3. Build
 
 - Work in the ticket's worktree.
+- Load the project's skills that cover what you are about to write, before you write it.
 - Write the tests with the change. A bug fix starts with a test that fails without the fix.
 - Commit locally. Don't push.
 
