@@ -77,7 +77,7 @@ The worker knows only what you send. Write for a capable colleague who has seen 
 - **Where.** File paths and commands. Point at files, do not paste them.
 - **Limits.** What not to touch, and what needs a question first.
 - **Done check.** The command or observation that proves it worked.
-- **Report.** What to send back, to which session, and to ask when blocked instead of guessing.
+- **Report.** What to send back, to which session, and to ask when blocked instead of guessing. Have it list what it started that is still running or still on disk: ports, containers, database copies, worktrees.
 
 Keep it short. A long brief buries the goal. When you want an independent check, give the worker the evidence and leave out your conclusion, because a worker handed your theory tends to confirm it.
 
@@ -138,11 +138,28 @@ If it fails, send it back with the exact failure. If you cannot verify something
 
 Lead with the result and how you verified it. Then list the decisions that need the user, each with your recommendation. Say which worker did the work and where the user can see it.
 
-When the work is finished, tell the user which workers are still running and which you cleared. Stop only sessions you started.
+When the work is finished, tell the user which workers are still running, which you cleared, and what you left in place and why. Stop only sessions you started.
 
-## Clear a finished worker
+## Clean up and clear a finished worker
 
-When a worker's task is verified and you have reported it, clear that worker's conversation so its next brief starts with an empty context. Send it the agent's own command for a new conversation. `/clear` does this in both Claude Code and Codex. Check first that the worker is idle and its input box is clear (`scripts/unsent.sh`).
+A worker's task is finished when you have verified it and reported it. Then have the worker remove what it started, and clear its chat, in that order.
+
+### Clean up first
+
+The worker cleans up, because only it knows what it started, and a cleared chat has forgotten. Ask it before you clear:
+
+- **Remove.** What it started for this task and nothing else needs: local servers and other background processes, containers, throwaway database copies, spare worktrees, local images it built, temporary files outside the task's folder.
+- **Keep.** The task's branch and its worktree until the branch is merged or dropped, the evidence folder, and anything a likely follow-up needs. Name what you kept in your report.
+- **Never touch.** Anything it did not start: the user's own servers and ports, another chat's worktree or container, shared databases.
+- **Ask the user.** Before it deletes a branch, unpushed commits, or anything it cannot show it created.
+
+Then check it yourself: the ports are free, the containers and worktrees are gone, and what you kept is still there. A worker saying "cleaned up" is a claim.
+
+If the worker is already cleared or gone, find what it started from its transcript and remove it yourself, or put it at the top of the next brief.
+
+### Then clear
+
+Clear the worker's conversation so its next brief starts with an empty context. Send it the agent's own command for a new conversation. `/clear` does this in both Claude Code and Codex. Check first that the worker is idle and its input box is clear (`scripts/unsent.sh`).
 
 Keep the context when a follow-up on the same work is likely, and say so in your report. Do not clear a chat that holds the user's own conversation unless they tell you to. The transcript stays on disk, but the chat forgets everything in it.
 
