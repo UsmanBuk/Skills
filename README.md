@@ -9,13 +9,17 @@ that reads `skills/<name>/SKILL.md`. Each skill follows the
 In [`skills/`](skills), for Claude Code and Codex:
 
 - [`leader`](skills/leader/SKILL.md): lead other agent sessions from one chat. When
-  to hand work off, how to brief a worker, how to watch it and how to verify its
-  result. Includes a roll call script for chats that run in tmux, and a Claude Code
-  start-up hook that tells a chat it is the leader.
+  to hand work off, how to brief a worker, how to watch it, how to verify its result,
+  and how to have it clean up before you clear its chat. For chats that run in tmux it
+  has three scripts: a roll call, a check that a chat's input box is clear before you
+  type into it, and a reader for the "Heads up" card a Claude Code worker is showing.
+  A Claude Code start-up hook tells a chat it is the leader.
 - [`workflow`](skills/workflow/SKILL.md): how a worker takes one ticket from pick-up to
   a verified change: a fresh planner, a build with tests, a clean-up, two independent
-  reviews, evidence, then an independent verdict. Its scripts start Codex through my
-  machine's launcher (`~/.local/bin/codex-native`); point them at your own `codex`.
+  reviews, evidence, then an independent verdict. The worker and the fresh agents read
+  the project's own skills. [`evals/`](skills/workflow/evals) runs the whole flow on a
+  throwaway project and checks the result. Its scripts start Codex through my machine's
+  launcher (`~/.local/bin/codex-native`); point them at your own `codex`.
 - [`gauntlet`](skills/gauntlet/SKILL.md): verify a finished code change with the full
   check stack (tests, types, lint, changed-line coverage, review).
 - [`create-verification-skill`](skills/create-verification-skill/SKILL.md) and
