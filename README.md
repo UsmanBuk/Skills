@@ -14,6 +14,11 @@ In [`skills/`](skills), for Claude Code and Codex:
   has three scripts: a roll call, a check that a chat's input box is clear before you
   type into it, and a reader for the "Heads up" card a Claude Code worker is showing.
   A Claude Code start-up hook tells a chat it is the leader.
+- [`update`](skills/update/SKILL.md): type `update` into a leader chat and
+  get a short status: the decisions that need you first, each with a recommendation, then
+  one line per worker and what finished since the last update. Its script reads each
+  worker's state, last message and last reply without typing into any chat. It uses two
+  of the `leader` skill's scripts, so install both.
 - [`workflow`](skills/workflow/SKILL.md): how a worker takes one ticket from pick-up to
   a verified change: a fresh planner, a build with tests, a clean-up, two independent
   reviews, evidence, then an independent verdict. The worker and the fresh agents read

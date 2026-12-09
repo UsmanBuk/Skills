@@ -149,6 +149,8 @@ If it fails, send it back with the exact failure. If you cannot verify something
 
 Lead with the result and how you verified it. Then list the decisions that need the user, each with your recommendation. Say which worker did the work and where the user can see it.
 
+When the user asks where things stand, or types the one word `update`, use the `update` skill. It reads every worker's state without messaging any of them and prints the decisions that need the user first.
+
 When the work is finished, tell the user which workers are still running, which you cleared, and what you left in place and why. Stop only sessions you started.
 
 ## Clean up and clear a finished worker
