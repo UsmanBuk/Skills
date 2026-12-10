@@ -23,8 +23,9 @@ The whole update takes under a minute: one run of the script, then you write.
 2. Add what the script can't see, from this conversation:
    - your own unfinished work, and each subagent or background job you started;
    - questions you asked the user that they have not answered;
-   - questions a worker sent you that you have not answered or passed on.
-3. Write the update. Don't open transcripts, ticket files or diffs to fill it in. The one exception is a worker whose line you would otherwise get wrong: read the end of its transcript (the script prints the path) and nothing more.
+   - questions a worker sent you that you have not answered or passed on;
+   - choices you made in the user's place since your last update (the leader skill's "A worker's question").
+3. Write the update. Don't open transcripts, ticket files or diffs to fill it in. There are two exceptions. For a worker whose line you would otherwise get wrong, read the end of its transcript (the script prints the path) and nothing more. After a compaction, when you can't tell which of your own choices you have listed, read the entries marked "Decided by the leader" in the open tickets' files for the leader's answers.
 
 When you know too little to say where something stands, as in a new chat or after a compaction, write "not checked" in that line. Don't rebuild the history first.
 
@@ -34,13 +35,13 @@ With no workers, the update covers your own work, in the same layout. Where chat
 
 Put a decision under "Needs you" when work has stopped on it, or will, and it is the user's to make:
 
-- a worker's question that nothing the user has already said answers;
+- a worker's question that nothing the user has already said answers, and that the leader skill's "A worker's question" does not make yours;
 - a step only the user can allow: push, open or merge a pull request, delete, send, install, spend;
 - a menu or a question on a worker's screen (the script says "no input box"), such as a permission or trust prompt, which is the user's to answer;
 - work that failed its check and that you would not send back again without their word;
 - a choice between two reasonable readings of what they asked for.
 
-A decision you can make yourself is not one of these. Make it, and say what you chose in that worker's line if the user would want to know. Don't add a decision to look careful, and don't ask the user to approve work that nothing is waiting on.
+A decision you can make yourself is not one of these. Make it. A worker's question you answered in the user's place goes under "Decided for you". Anything smaller goes in that worker's line, if the user would want to know. Don't add a decision to look careful, and don't ask the user to approve work that nothing is waiting on.
 
 Write each one so a few words answer it: the ticket or task, the question in one sentence with its options, what you would do and why in one clause, and what is waiting on it.
 
@@ -52,8 +53,11 @@ Print it as markdown, not inside a code block:
 **Update 14:20** · 2 need you · 2 running · 1 done
 
 **Needs you**
-1. SHOP-41: the fix needs a new column on `orders`. Add it now, or hold it for the release? I'd add it now, the migration only adds. W1 is stopped on this.
+1. SHOP-41: the fix has to remove 212 old orders that have no customer. Delete them, or keep them and hide them? I'd hide them, a delete can't be undone. W1 is stopped on this.
 2. SHOP-38 is verified. Open the pull request? I'd say yes.
+
+**Decided for you**
+- SHOP-44: an expired coupon gets the line `expired coupon: SPRING`, with no date. W2's pick.
 
 **Workers**
 - W1 shop-2 · SHOP-41 · waiting on 1 · 25 min
@@ -63,7 +67,7 @@ Print it as markdown, not inside a code block:
 **Done since the last update**
 - SHOP-38 · verified, I ran the done check · branch `shop-38`, no pull request yet
 
-Reply like: `1 now, 2 yes`
+Reply like: `1 hide, 2 yes`
 ```
 
 When nothing needs them:
@@ -77,6 +81,7 @@ When nothing needs them:
 
 - **First line.** The time and the counts. The reader may stop here.
 - **Needs you.** Numbered, most blocking first. Leave the block out when it is empty.
+- **Decided for you.** Each worker's question you answered in the user's place since your last update, one line: the ticket or task, what you chose, whose pick it was. The user changes one by saying so. Leave the block out when it is empty.
 - **Workers.** One line each, in number order: number, session, what it is on, its state, how long, in about a dozen words after the session name. Put workers that have no task on one line together (`W1, W3 · idle, no task`). State words: `working` with what it is doing, `step N of M` when the project's workflow numbers its steps, `waiting on 2` for a decision above, `idle`, `stuck` with the reason. A worker is stuck when it has shown the same error twice, has been quiet much longer than the task should take, or is idle on a question nobody has answered. Add a line for your own work and for each subagent or background job, named for what it does. A worker's line stays on one line: what the user needs beyond it is a decision or a done item.
 - **Done since the last update.** What finished since your last update in this chat, or since the chat began. Say for each whether you checked it: "verified, I ran the done check", or "the worker reports done, not checked yet". A worker's reply and its card are claims until you check them. Say where the result is: the branch, the pull request, the file. Leave the block out when it is empty.
 - **Last line.** How to answer, with the real numbers. Only when "Needs you" has items.
@@ -85,4 +90,4 @@ These are the only blocks, and nothing follows the last one. Keep it under about
 
 ## When the user answers
 
-"1 now, 2 yes" answers the numbered decisions of your last update. Act on each one, pass a worker its answer the way the leader skill says, and confirm in one line. If an answer does not fit its question, ask about that one only.
+"1 hide, 2 yes" answers the numbered decisions of your last update. Act on each one, pass a worker its answer the way the leader skill says, and confirm in one line. If an answer does not fit its question, ask about that one only.

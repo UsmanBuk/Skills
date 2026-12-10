@@ -103,7 +103,7 @@ You are worker 2 for session lead-shop (your own session is shop-2).
 Read <workflow file> and follow it for <ticket>. Reply to lead-shop.
 ```
 
-Add only what the ticket doesn't say. The worker comes back with decisions it can't make: answer the ones the user has already settled, and take the rest to the user with the worker's recommendation. When the plan opens with a few lines in plain words, pass those to the user with the decisions. Verify from its evidence table and verdict.
+Add only what the ticket doesn't say. The worker comes back with decisions it can't make: answer them the way "A worker's question" says. When the plan opens with a few lines in plain words, pass those to the user with the decisions that are theirs. Verify from its evidence table and verdict.
 
 Write every answer you give the worker after the brief into the file the workflow names for the leader's answers (`leader-answers.md` in the ticket's folder, for the `workflow` skill in this repo). Add it at the end with the date, in the words you would send, then tell the worker it is there. The workflow's planner, reviewers and verdict agent read that file and never see a chat, so an answer that exists only in a message does not exist for them.
 
@@ -137,6 +137,38 @@ A Claude Code worker sometimes shows a card under its last reply, headed "Heads 
 - Put what holds in your report to the user, and say it came from the worker's card. Your next message to the worker removes the card, so your report may be the only place the user sees it.
 - Do not answer the card. The keys 1, 2 and 0 under it are the user's.
 
+## A worker's question
+
+A worker that stops on a question waits until someone answers it. The user answers most of them with "go with your recommendation", often hours later. So answer the ones that are safe for you to answer, at once, and tell the user what you chose.
+
+First, if the user or the project's instructions have already settled it, give that answer and record it as theirs. It is not a choice of yours, so the steps below don't apply.
+
+**Yours to answer.** A choice that a later change can put right, where nothing leaves the machine before the user hears of it:
+
+- behaviour the ticket or the task doesn't settle: a wording, a default, a limit, which of two designs to build;
+- a change to the scope: work added because the fix needs it, or an ask moved to a follow-up. Write the follow-up down. A ticket created on a board leaves the machine, so that part is the user's.
+
+**The user's, however sure you are:**
+
+- a change to stored data that can't be undone, even when the ticket asks for it: rows deleted, a table or a column dropped, files removed that git doesn't hold;
+- anything that leaves the machine: a push, a pull request opened or merged, a release, a message, an email, a comment others will read;
+- an install, a login, a permission, anything that costs money;
+- a yes to skipping or cutting short a step of the project's workflow. Say no yourself, with nothing to record;
+- an ask dropped for good, not moved;
+- anything the user or the project's instructions have said is theirs;
+- a choice where you have no pick. If you can't say which option you would take and why, it goes to the user.
+
+Take these to the user the way Report says, with the worker's recommendation and your own.
+
+When it is yours:
+
+1. Take the worker's recommendation unless you can say why another option is better. When it gave none, the pick is yours.
+2. Answer the worker, and record the answer where the workflow says (for a ticket, the file for the leader's answers) with the date and the words "Decided by the leader. The user has not seen this." When the user later confirms or changes it, write that under it.
+3. Tell the user in the reply that ends the same turn, in one line that starts `Decided for you:` and says what you chose and whose recommendation it was. Don't save these up. A long chat loses its early messages, and a choice the user never heard of is the one result this rule must not have.
+4. List it again in your next report or update, under "Decided for you". An ask you moved out of a ticket is also named in that ticket's final report, because the verdict counts it as covered on your word alone.
+
+If the user changes one, write the new answer in the same place, send it to the worker, and say what work that undoes.
+
 ## Verify
 
 A worker saying "done" is a claim. Before you pass it on:
@@ -151,7 +183,7 @@ If it fails, send it back with the exact failure. If you cannot verify something
 
 ## Report
 
-Lead with the result and how you verified it. Then list the decisions that need the user, each with your recommendation. Say which worker did the work and where the user can see it.
+Lead with the result and how you verified it. Then list the decisions that need the user, each with your recommendation, and under "Decided for you" the choices you made in their place since you last listed them, one line each. Say which worker did the work and where the user can see it.
 
 Write for someone who has read neither the plan nor the code. Say in plain words what was done, what it means for them and what you need from them, before any detail. Name a file, a service or a ticket only when they have to act on it. Keep a report to about 150 words unless they ask for more.
 
