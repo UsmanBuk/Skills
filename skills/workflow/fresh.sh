@@ -4,6 +4,8 @@
 # The answer goes to <ticket-folder>/<role>.md and the agent's log beside it. An answer from an
 # earlier run is kept as <role>-1.md, <role>-2.md and so on.
 # The prompt is prompts/<role>.md with the paths filled in. Nothing else is added to it.
+# A review or a verdict judges the commit the code folder is on when it starts, so the script
+# stops if anything there is uncommitted. Before a verdict it runs check-done.py on done.md.
 set -euo pipefail
 role="$1" ticket="$(realpath "$2")" code="$(realpath "$3")" base="${4:-}"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,8 +19,19 @@ esac
 [[ -f $ticket/ticket.md ]] || { echo "fresh.sh: no ticket.md in $ticket" >&2; exit 2; }
 [[ $template == plan || -n $base ]] || { echo "fresh.sh: $role needs the base commit" >&2; exit 2; }
 
+commit=""
+if [[ $template != plan ]]; then
+  [[ -z "$(git -C "$code" status --porcelain --untracked-files=no)" ]] ||
+    { echo "fresh.sh: $code has uncommitted changes, and $role would judge them as part of the commit. Commit them, then start it again." >&2; exit 2; }
+  commit="$(git -C "$code" rev-parse HEAD)"
+fi
+if [[ $template == verdict ]]; then
+  # Exit 3 means it found no table to check: the verdict still runs.
+  "$here/check-done.py" "$ticket" "$code" "$base" "$commit" >&2 || [[ $? == 3 ]] || exit 1
+fi
+
 out="$ticket/$role.md" log="$ticket/$role.log"
-prompt="$(sed -e "s|{TICKET}|$ticket|g" -e "s|{CODE}|$code|g" -e "s|{BASE}|$base|g" "$here/prompts/$template.md")"
+prompt="$(sed -e "s|{TICKET}|$ticket|g" -e "s|{CODE}|$code|g" -e "s|{BASE}|$base|g" -e "s|{HEAD}|$commit|g" "$here/prompts/$template.md")"
 if [[ -e $out ]]; then
   n=1; while [[ -e $ticket/$role-$n.md ]]; do n=$((n + 1)); done
   mv "$out" "$ticket/$role-$n.md"

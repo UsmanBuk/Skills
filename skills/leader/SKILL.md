@@ -103,7 +103,11 @@ You are worker 2 for session lead-shop (your own session is shop-2).
 Read <workflow file> and follow it for <ticket>. Reply to lead-shop.
 ```
 
-Add only what the ticket doesn't say. The worker comes back with decisions it can't make: answer the ones the user has already settled, and take the rest to the user with the worker's recommendation. Verify from its evidence table and verdict.
+Add only what the ticket doesn't say. The worker comes back with decisions it can't make: answer the ones the user has already settled, and take the rest to the user with the worker's recommendation. When the plan opens with a few lines in plain words, pass those to the user with the decisions. Verify from its evidence table and verdict.
+
+Write every answer you give the worker after the brief into the file the workflow names for the leader's answers (`leader-answers.md` in the ticket's folder, for the `workflow` skill in this repo). Add it at the end with the date, in the words you would send, then tell the worker it is there. The workflow's planner, reviewers and verdict agent read that file and never see a chat, so an answer that exists only in a message does not exist for them.
+
+After the worker's report, send it fixes as they come up, such as a finding on the pull request or a failed run. The workflow has it review each fix once. Ask for the verdict again when the branch is ready to merge, not after every fix, and once more when a line the verdict left as waiting can be proved.
 
 ## Before you type into a chat
 
@@ -148,6 +152,10 @@ If it fails, send it back with the exact failure. If you cannot verify something
 ## Report
 
 Lead with the result and how you verified it. Then list the decisions that need the user, each with your recommendation. Say which worker did the work and where the user can see it.
+
+Write for someone who has read neither the plan nor the code. Say in plain words what was done, what it means for them and what you need from them, before any detail. Name a file, a service or a ticket only when they have to act on it. Keep a report to about 150 words unless they ask for more.
+
+Number the decisions, one item each: the question, the options when there are more than two, your pick with the reason in a few words, and what is stopped until they answer. End with a line they can copy, such as `Reply like: 1 yes, 2 b`. The `update` skill uses the same layout, so a report and an update read alike.
 
 When the user asks where things stand, or types the one word `update`, use the `update` skill. It reads every worker's state without messaging any of them and prints the decisions that need the user first.
 

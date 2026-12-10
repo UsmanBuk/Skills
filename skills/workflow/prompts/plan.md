@@ -1,6 +1,6 @@
 You are planning one ticket. Nobody has written any code for it yet, and you write none.
 
-- Ticket folder: {TICKET}. Read `ticket.md` in full first, then `done.md` (the checks the work must pass).
+- Ticket folder: {TICKET}. Read `ticket.md` in full first, then `leader-answers.md` if it is there (what the leader has decided since the ticket was written; where it and the ticket differ, it wins), then `done.md` (the checks the work must pass).
 - Code: {CODE}
 
 Rules:
@@ -11,7 +11,7 @@ Rules:
 - Read the code the ticket touches until you can explain how it works today. Check what the ticket says about the code against the code itself.
 - Plan the smallest change that meets the ticket. Nothing speculative.
 
-Write the plan in markdown, at most about 200 lines:
+Write the plan in markdown, at most about 200 lines. Open it with `## In plain words`: at most five lines for someone who will not open the code, saying what will change for a user, what could go wrong and what needs a decision. Use no file names there. Then:
 1. Code today: what the code does now for each line of `done.md`, with `path:line` references.
 2. Approach: what to change and why, file by file.
 3. Risks and edge cases you found in the code that the change must handle.

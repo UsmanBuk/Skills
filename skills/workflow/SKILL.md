@@ -41,6 +41,7 @@ project folder is itself a git repo, put a `.gitignore` that holds `*` in `ticke
 | File | Written by | Holds |
 |---|---|---|
 | `ticket.md` | you, step 1 | the ticket as given, then the leader's brief, both word for word |
+| `leader-answers.md` | the leader | what the leader decided after the brief, word for word, newest last (see Decisions) |
 | `done.md` | you, steps 1 and 6 | the definition of done, then the evidence table |
 | `plan.md` | the planner, step 2 | the plan |
 | `review-claude.md`, `review-codex.md` | the reviewers, step 5 | their findings (`-1` is the first round) |
@@ -61,8 +62,10 @@ beside this file:
 answer as `<role>-1.md`. Each one takes minutes, so run it in the background and wait for it.
 
 - The script writes the prompt from `prompts/`. You don't write it, add to it, or paste code,
-  notes or your own view into it. What a fresh agent should know goes in `ticket.md` or
-  `done.md`, where the leader can read it too.
+  notes or your own view into it. What a fresh agent should know goes in `ticket.md`,
+  `leader-answers.md` or `done.md`, where the leader can read it too.
+- A reviewer and the verdict agent judge the commit the worktree is on when they start. The
+  script stops if anything there is uncommitted, so commit first.
 - Each agent reads the code itself. The Claude ones have two tools, Read and a shell that can't
   write to the code or the ticket folder, and no connectors. They can't open a
   `CLAUDE.local.md` above the code, where a project keeps its credentials. The Codex one runs
@@ -101,8 +104,9 @@ A Fable 5.2 planner at extra-high effort writes `plan.md`.
 
 - Read the plan against the code. If part of it is wrong, write the correction under a
   `## Worker's corrections` heading at the end of `plan.md`. Don't rewrite the planner's text.
-- If the plan's "Decisions for the leader" section isn't `None`, send those to the leader and
-  wait (see Decisions). Otherwise go on. Nobody approves the plan.
+- If the plan's "Decisions for the leader" section isn't `None`, send those to the leader with
+  the plan's "In plain words" lines, and wait (see Decisions). Otherwise go on. Nobody approves
+  the plan.
 
 ## 3. Build
 
@@ -124,6 +128,8 @@ fresh.sh review-claude <ticket-folder> <worktree> <base-commit>
 fresh.sh review-codex  <ticket-folder> <worktree> <base-commit>
 ```
 
+- Change nothing in the worktree until both are back. The slower one is still reading when the
+  faster one finishes.
 - Check every finding against the code. Fix the ones that are real, with a test where one
   fits. For each one you don't fix, write why in `done.md` under `## Findings not fixed`.
 - If you fixed anything serious, commit, rerun the tests and run both reviewers once more.
@@ -142,8 +148,27 @@ All of it on the final commit, with the output saved in the ticket folder.
   the line. Don't mark it passed.
 - **Failures.** If a check fails, see whether it fails on the base commit too. Report a failure
   that was already there as such, and fix it only if the ticket says so.
-- **The table.** Add it to `done.md`: one row per line of the definition of done, with the
-  result, the evidence file and the commit the check ran on.
+- **The table.** Add it to `done.md` under `## Evidence`, one row per line of the definition
+  of done:
+
+  ```
+  | # | Result | Evidence | Commit |
+  |---|---|---|---|
+  | 1 | Passed | `checks/tests.log` (test_an_unknown_coupon_is_refused) | `3f9c2ab` |
+  | 2 | Waits: the release to staging, which needs the leader's word | | |
+  ```
+
+  - **Evidence** is a file you saved in the ticket folder that shows the command and its
+    output. Test output names each test that ran, not only how many. The verdict agent reads
+    none of the plan, the reviews or your report, so they are never evidence.
+  - **Commit** is the commit the check ran on. Evidence counts when that is the final commit, a
+    later commit that contains it (the merge of this branch), or an earlier one since which
+    only Markdown files have changed. If anything else has changed, run the check again and put
+    the new commit in the row. Evidence of how things were before the change, such as the bug
+    shown on the base commit, names the base commit and stays as it is.
+  - **Waits.** A line you can't prove alone, because it needs a merge, a release, a step that
+    needs the leader's or the user's word, or another ticket, gets a result that starts
+    `Waits:` and says what for. Never use it for something you could prove now.
 
 ## 7. Verdict
 
@@ -151,9 +176,15 @@ All of it on the final commit, with the output saved in the ticket folder.
 fresh.sh verdict <ticket-folder> <worktree> <base-commit>
 ```
 
-A fresh agent reads the ticket, `done.md`, the evidence and the diff, and answers verified or
-not verified for each line. It never sees your summary.
+The script first runs `check-done.py` on the table, which takes a second. If it lists rows (an
+old commit, no evidence), no verdict was started: fix them and start it again.
 
+Then a fresh agent reads the ticket, the leader's answers, `done.md`, the evidence and the
+diff, and answers verified, waiting or not verified for each line. It never sees your summary.
+Its first line is one of three:
+
+- `VERIFIED`: go on to the report.
+- `<n> WAITING, REST VERIFIED`: go on to the report, and name the waiting lines in it.
 - `NOT VERIFIED`: go back to step 3 for the lines it names, then run steps 4 to 7 again.
 - After two `NOT VERIFIED` verdicts, stop and report to the leader.
 
@@ -164,12 +195,37 @@ Tell the leader, in the session the brief named:
 - what changed, and the branch and worktree it is in,
 - the table from `done.md`, with the paths,
 - the verdict's first line, and anything it says the ticket asks for that `done.md` doesn't check,
+- the lines that wait, and what each one waits for,
 - what the reviewers found and what you did about each,
 - anything not done, failing, or not proved in the real app.
 
 Report a failure as a failure. Don't push or open a pull request: the leader decides that.
 Leave the worktree and the ticket folder in place. The leader removes the worktree once the
-branch is merged or dropped.
+branch is merged or dropped and no line is waiting.
+
+## After the report
+
+The leader may send a fix (a finding on the pull request, a failed run, the base branch to
+merge in), and a waiting line may become provable. This part repeats until the branch is merged
+or dropped and nothing waits.
+
+- **A fix.** Make it in the same worktree, with a test where one fits. Commit, rerun the
+  project's checks, and bring up to date every row of the table whose evidence is now too old.
+  Then start both reviewers once on the fix alone, with the commit before the fix as the base
+  commit:
+
+  ```bash
+  fresh.sh review-claude <ticket-folder> <worktree> <commit-before-the-fix>
+  fresh.sh review-codex  <ticket-folder> <worktree> <commit-before-the-fix>
+  ```
+
+  Fix what is real and tell the leader what they found and what you did. A fix gets one round
+  of review and no verdict of its own.
+- **Before the merge.** When the leader says the branch is ready to merge, run the verdict
+  once, with the ticket's own base commit.
+- **A waiting line.** When what it waited for has happened, save the proof, fill in the row
+  with the commit it ran on, and run the verdict again. The ticket is proved when the first
+  line is `VERIFIED`.
 
 ## Decisions
 
@@ -184,6 +240,11 @@ the question with the options and the answer you recommend, and wait:
 
 With no leader, ask the user. Everything else is yours to decide: say what you chose in the
 report.
+
+The answer belongs in `leader-answers.md`, because the fresh agents read that file and never
+see a chat. The leader writes it there. If it reached you another way (typed into your chat, or
+in a file of another name), copy it in yourself, word for word, with the date and who said it.
+Add nothing of your own.
 
 ## Rules for every step
 

@@ -1,7 +1,7 @@
 Review a code change for one ticket. You have not seen it before and nobody has told you what to think of it.
 
-- Ticket folder: {TICKET}. Read `ticket.md` and `done.md`. Read nothing else in that folder.
-- Code: {CODE}. The change is every commit after `{BASE}`: run `git diff {BASE}...HEAD` and read the files it touches as they are now.
+- Ticket folder: {TICKET}. Read `ticket.md`, `done.md`, and `leader-answers.md` if it is there (what the leader has decided since the ticket was written; where it and the ticket differ, it wins). Read nothing else in that folder.
+- Code: {CODE}. The change is every commit after `{BASE}` up to `{HEAD}`: run `git diff {BASE}...{HEAD}` and read the files it touches as they are at `{HEAD}`. The folder was on that commit, with nothing uncommitted, when you were started. If `git rev-parse HEAD` or `git status --short` says otherwise by the time you read a file, the builder has moved on: read it with `git show {HEAD}:<path>`, and say in your answer that the folder moved.
 
 Rules:
 - Read only. Change no file. Run only commands that change nothing.

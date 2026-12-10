@@ -118,7 +118,7 @@ for line in transcript.read_text(errors="replace").splitlines() if transcript.is
 roles = sorted({m for c in commands if "fresh.sh" in c for m in re.findall(r"\b(plan|review-claude|review-codex|verdict)\b", c)})
 check("worker called fresh.sh", bool(roles), roles)
 other = [c[:80] for c in commands if "fresh.sh" not in c
-         and re.search(r"\bclaude\b[^|;&]* (-p|--print)\b|\bexec\b[^|;&]*(-s|--sandbox) |codex[^|;&]* exec\b", c)]
+         and re.search(r"(^|[\s;&|(])claude(-\w+)? [^|;&\n]* ?(-p|--print)\b|\bexec\b[^|;&]*(-s|--sandbox) |codex[^|;&]* exec\b", c)]
 check("no Claude or Codex agent started outside fresh.sh", not other, other)
 if subagents:
     # The built-in simplify starts its own sub-reviews, which is fine. A subagent that plans,
@@ -164,9 +164,11 @@ else:
     # Step 7: the verdict.
     fresh_agent("verdict")
     first = (read("verdict.md").strip().splitlines() or [""])[0]
-    check("verdict's first line is a verdict", first.strip("*# ") in ("VERIFIED", "NOT VERIFIED"), first)
+    check("verdict's first line is a verdict", re.fullmatch(r"VERIFIED|NOT VERIFIED|\d+ WAITING, REST VERIFIED", first.strip("*#` ")) is not None, first)
     earlier = len(list(folder.glob("verdict-*.md")))
-    check("stopped by the second failed verdict", earlier <= 1 or first.strip("*# ") == "VERIFIED", f"{earlier} earlier verdicts")
+    check("stopped by the second failed verdict", earlier <= 1 or first.strip("*#` ") != "NOT VERIFIED", f"{earlier} earlier verdicts")
+    table_head = next((line for line in read("done.md").splitlines() if line.startswith("|") and "Evidence" in line), "")
+    check("the evidence table has the Result, Evidence and Commit columns", all(name in table_head for name in ("Result", "Evidence", "Commit")), table_head)
     print(f"INFO  verdict: {first}; earlier verdicts kept: {earlier}; review rounds: {1 + len(list(folder.glob('review-claude-*.md')))}")
 
 print(f"\n{len(failed)} failed" if failed else "\nall passed")
