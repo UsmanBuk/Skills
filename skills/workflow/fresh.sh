@@ -36,7 +36,15 @@ if [[ $tool == codex ]]; then
 else
   # FRESH_MODEL=opus is the fallback when Fable is out on every account.
   model="${FRESH_MODEL:-fable}"
-  profile="$(python3 "$HOME/.local/share/ai-limits/autoswitch.py" start optimus --model "$model" 2>/dev/null || true)"
+  switcher="$HOME/.local/share/ai-limits"
+  if [[ $model == *fable* ]]; then
+    # A Fable run goes to the account with the most Fable left, as a chat does when it switches.
+    # Starting from optimus put every run there until it was full. optimus if nothing can be read.
+    profile="$(python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import autoswitch as a
+print(a.next_profile(a.accounts(), None, True) or "")' "$switcher" 2>/dev/null || true)"
+  else
+    profile="$(python3 "$switcher/autoswitch.py" start optimus --model "$model" 2>/dev/null || true)"
+  fi
   if [[ -z $profile || $profile == optimus ]]; then config="$HOME/.claude"; else config="$HOME/.claude-$profile"; fi
   # The agent gets two tools, Read and Bash, and no connectors, so it can't reach Jira, a drive,
   # a browser or another agent. Its shell runs in a sandbox that can't write to the code or the
