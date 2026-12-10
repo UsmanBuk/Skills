@@ -77,7 +77,7 @@ The worker knows only what you send. Write for a capable colleague who has seen 
 - **Where.** File paths and commands. Point at files, do not paste them.
 - **Limits.** What not to touch, and what needs a question first.
 - **Done check.** The command or observation that proves it worked.
-- **Report.** What to send back, to which session, and to ask when blocked instead of guessing. Have it list what it started that is still running or still on disk: ports, containers, database copies, worktrees.
+- **Report.** What to send back, to which session, and to ask when blocked instead of guessing. Have it list what it started that is still running or still on disk: ports, containers, database copies, worktrees. If the worker is a Claude Code subagent, ask for the report as the text of its final reply, not as a file. Claude Code refuses a subagent's Write of a report file ("Subagents should return findings as text"), and you save it yourself. Scripts and evidence files are not affected.
 
 Keep it short. A long brief buries the goal. When you want an independent check, give the worker the evidence and leave out your conclusion, because a worker handed your theory tends to confirm it.
 
@@ -117,7 +117,7 @@ Do not judge this from a plain screen capture. Claude Code and Codex fill an emp
 
 Do not rely on the worker's replies alone. Read its transcript to see what it ran, what failed and what it assumed. Reports smooth those over.
 
-Set a background wait on the transcript or the session's status, then carry on with the user. Do not sit in a foreground polling loop.
+Set a background wait on the transcript, the session's status or the worker's result file, then carry on with the user. Do not sit in a foreground polling loop. When you wait on a result file, have the brief ask for a fixed last line that the worker writes when it is finished (for example `STATUS: FINAL`), and wait for that line in that file only. Workers often save a draft stub first, so a wait that only checks the file exists fires early. So does a wait that greps for a word your own brief or pointer line also contains.
 
 Step in when the worker heads the wrong way, loops on the same error, is waiting on a question, or goes outside its limits. A short correction usually beats a restart. Start a fresh worker when the old one's context is full of a wrong idea.
 
