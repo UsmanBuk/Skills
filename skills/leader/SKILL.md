@@ -100,7 +100,7 @@ Report: cause in two lines, the diff summary, the done check output. Ask if the 
 
 ### A ticket
 
-When the task is a ticket that ends as a code change on a branch, and the project's instructions name a workflow file for tickets, don't write the long brief. The workflow tells the worker how to plan, build, review and verify, so the brief is the role line plus one line:
+When the task is a ticket that ends as a code change on a branch, don't write the long brief. Use the workflow file the project's instructions name for tickets, or the `workflow` skill in this repo when they name none (`../workflow/SKILL.md` from this skill's folder). The workflow tells the worker how to plan, build, review and verify, so the brief is the role line plus one line:
 
 ```
 You are worker 2 for session lead-shop (your own session is shop-2).

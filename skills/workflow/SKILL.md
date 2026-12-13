@@ -1,6 +1,6 @@
 ---
 name: workflow
-description: How a worker takes one ticket from pick-up to a verified change, in any project, until the factory's runner does it. Plan with a fresh Fable planner, build with tests, clean up, two independent reviews, verify with evidence, an independent verdict, then report. A ticket the leader marks light skips the planner and one reviewer. Use when a leader or the user hands you a ticket and tells you to follow this file.
+description: How a worker takes one ticket from pick-up to a verified change, in any project, until the factory's runner does it. Plan with a fresh Fable planner, build with tests, clean up, two independent reviews, verify with evidence, an independent verdict, then report. A ticket the leader marks light skips the planner and one reviewer. Use only when a leader or the user hands you a ticket and tells you to follow the workflow. Don't start it yourself for an ordinary request.
 ---
 
 # Workflow
@@ -19,7 +19,8 @@ The leader's prompt is one line:
 Read <path to this folder>/SKILL.md and follow it for <ticket>. Reply to <session>.
 ```
 
-For a light ticket it adds a second line, `Size: light`.
+A brief that names the `workflow` skill instead of the file means the same. For a light ticket
+it adds a second line, `Size: light`.
 
 ## The project comes first
 
