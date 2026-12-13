@@ -79,6 +79,10 @@ The worker knows only what you send. Write for a capable colleague who has seen 
 - **Done check.** The command or observation that proves it worked.
 - **Report.** What to send back, to which session, and to ask when blocked instead of guessing. Have it list what it started that is still running or still on disk: ports, containers, database copies, worktrees. If the worker is a Claude Code subagent, ask for the report as the text of its final reply, not as a file. Claude Code refuses a subagent's Write of a report file ("Subagents should return findings as text"), and you save it yourself. Scripts and evidence files are not affected.
 
+Check every fact the worker will test against before you send the brief: run it once on the target the brief names. That means which login can open which record and what the record holds, and what passes or is refused today, on the base branch, for every example the brief says must keep working or must be refused, and for every stop rule. A check that reproduces a reported fault runs the way the reporter ran it, read from the stored record. Three facts sent unchecked once cost a failed check on staging, a special case nobody needed, and a round stopped by a rule that fired on wording the base branch already passed.
+
+When the task is one slice of an approved design, go through the design's points for that slice. Each one becomes a check or is named as out of scope. A brief once dropped a link the design asked for, and putting it back cost a second pull request.
+
 Keep it short. A long brief buries the goal. When you want an independent check, give the worker the evidence and leave out your conclusion, because a worker handed your theory tends to confirm it.
 
 Example:
@@ -205,6 +209,7 @@ The worker cleans up, because only it knows what it started, and a cleared chat 
 
 - **Remove.** What it started for this task and nothing else needs: local servers and other background processes, containers, throwaway database copies, spare worktrees, local images it built, temporary files outside the task's folder.
 - **Keep.** The task's branch and its worktree until the branch is merged or dropped, the evidence folder, and anything a likely follow-up needs. Name what you kept in your report.
+- **A worktree with work in it.** Don't force one away while it holds changed or untracked files: save them in the evidence folder first (a patch of the tracked changes, a copy of the untracked files). If it sits on a commit no branch holds, give that commit a local ref before the worktree goes.
 - **Never touch.** Anything it did not start: the user's own servers and ports, another chat's worktree or container, shared databases.
 - **Ask the user.** Before it deletes a branch, unpushed commits, or anything it cannot show it created.
 
