@@ -99,8 +99,9 @@ A light ticket changes three steps:
 
 - **2. Plan:** no planner. Read the code the ticket touches and go on to step 3.
 - **5. Review:** one reviewer, from the other model family: `review-codex` if you are a Claude
-  chat, `review-claude` if you are a Codex chat. One round. Fix what is real and list what you
-  don't fix, as usual. A fix after the report gets one review from the same reviewer.
+  chat, `review-claude` if you are a Codex chat. If that one can't run, use the other and say
+  so in the report. One round. Fix what is real and list what you don't fix, as usual. A fix
+  after the report gets one review from the same reviewer.
 - **8. Report:** say the ticket ran light.
 
 Every other step stays as written, the clean-up, the evidence table, the real-app proof and
@@ -248,8 +249,8 @@ or dropped and nothing waits.
 
 - **A fix.** Make it in the same worktree, with a test where one fits. Commit, rerun the
   project's checks, and bring up to date every row of the table whose evidence is now too old.
-  Then start both reviewers once on the fix alone, with the commit before the fix as the base
-  commit:
+  Then start both reviewers once on the fix alone (a light ticket's one reviewer), with the
+  commit before the fix as the base commit:
 
   ```bash
   fresh.sh review-claude <ticket-folder> <worktree> <commit-before-the-fix>
