@@ -1,22 +1,25 @@
 ---
 name: workflow
-description: How a worker takes one ticket from pick-up to a verified change, in any project, until the factory's runner does it. Plan with a fresh Fable planner, build with tests, clean up, two independent reviews, verify with evidence, an independent verdict, then report. Use when a leader or the user hands you a ticket and tells you to follow this file.
+description: How a worker takes one ticket from pick-up to a verified change, in any project, until the factory's runner does it. Plan with a fresh Fable planner, build with tests, clean up, two independent reviews, verify with evidence, an independent verdict, then report. A ticket the leader marks light skips the planner and one reviewer. Use when a leader or the user hands you a ticket and tells you to follow this file.
 ---
 
 # Workflow
 
 One worker, one ticket, eight steps in order. This is the by-hand version of the factory: it
-stays in use until the runner covers a project.
+stays in use until the runner covers a project. A small ticket the leader marks light skips
+the planner and one reviewer (see Light tickets).
 
 The worker is the builder, and it can be a Claude chat or a Codex chat (Sol, Astra). The steps
 are the same for both. For a Codex worker, steps 5 and 7 are the separate check the machine
 instructions ask for: don't add another reviewer or verifier on top.
 
-The leader's whole prompt is one line:
+The leader's prompt is one line:
 
 ```
 Read <path to this folder>/SKILL.md and follow it for <ticket>. Reply to <session>.
 ```
+
+For a light ticket it adds a second line, `Size: light`.
 
 ## The project comes first
 
@@ -79,6 +82,36 @@ answer as `<role>-1.md`. Each one takes minutes, so run it in the background and
 - If the script fails because Fable is out of quota on every account, run it again with
   `FRESH_MODEL=opus` in front and say so in the report.
 
+## Light tickets
+
+The full path costs a Fable planner, two reviewers and sometimes a second round. A small
+ticket doesn't need all of that, so the leader can mark it light with the line `Size: light`
+in the brief. Only the leader marks a ticket light, or the user when there is no leader.
+Never choose it yourself.
+
+A ticket fits when it settles the behaviour and the change is small and in one place:
+wording, a style fix, a configuration value, documentation, or a bug with a clear cause and a
+small fix. It doesn't fit when the change touches stored data or a migration, logins or
+permissions, money, what an AI call does, or code that other code or other teams call, or
+when it adds a package.
+
+A light ticket changes three steps:
+
+- **2. Plan:** no planner. Read the code the ticket touches and go on to step 3.
+- **5. Review:** one reviewer, from the other model family: `review-codex` if you are a Claude
+  chat, `review-claude` if you are a Codex chat. One round. Fix what is real and list what you
+  don't fix, as usual. A fix after the report gets one review from the same reviewer.
+- **8. Report:** say the ticket ran light.
+
+Every other step stays as written, the clean-up, the evidence table, the real-app proof and
+the verdict included. The verdict is what still proves a light ticket.
+
+Switch to the full path when the ticket turns out not to fit: the change spreads past one
+place, it reaches one of the areas above, or the reviewer finds a bug that would hurt a user.
+Carry on from where you are. If you haven't started building, run the planner (step 2). At
+step 5, run the reviewer you skipped, and the second round if you fixed anything serious. Tell the leader you switched
+and why, and carry on without waiting for an answer.
+
 ## 1. Pick up the ticket
 
 - Fetch the ticket the way the project does (Jira, a task file, the leader's brief) and save it
@@ -96,6 +129,8 @@ answer as `<role>-1.md`. Each one takes minutes, so run it in the background and
   above it. Note the commit you branched from: it is the `<base-commit>` for steps 5 and 7.
 
 ## 2. Plan
+
+A light ticket skips this step (see Light tickets).
 
 ```bash
 fresh.sh plan <ticket-folder> <worktree>
@@ -122,7 +157,8 @@ Run `simplify`, then `deslop`, on the diff. Rerun the tests and commit.
 
 ## 5. Review
 
-Start both, side by side, on the worktree:
+A light ticket runs one reviewer, once (see Light tickets). Otherwise, start both, side by
+side, on the worktree:
 
 ```bash
 fresh.sh review-claude <ticket-folder> <worktree> <base-commit>

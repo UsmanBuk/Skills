@@ -21,7 +21,8 @@ In [`skills/`](skills), for Claude Code and Codex:
   of the `leader` skill's scripts, so install both.
 - [`workflow`](skills/workflow/SKILL.md): how a worker takes one ticket from pick-up to
   a verified change: a fresh planner, a build with tests, a clean-up, two independent
-  reviews, evidence, then an independent verdict. The worker and the fresh agents read
+  reviews, evidence, then an independent verdict. A small ticket the leader marks light
+  skips the planner and one review. The worker and the fresh agents read
   the project's own skills. [`evals/`](skills/workflow/evals) runs the whole flow on a
   throwaway project and checks the result. Its scripts start Codex through my machine's
   launcher (`~/.local/bin/codex-native`); point them at your own `codex`.

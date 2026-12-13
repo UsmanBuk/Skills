@@ -103,6 +103,8 @@ You are worker 2 for session lead-shop (your own session is shop-2).
 Read <workflow file> and follow it for <ticket>. Reply to lead-shop.
 ```
 
+If the ticket is small and the workflow has a light path, add a line saying so (`Size: light` for the `workflow` skill in this repo, which says what fits). When you are unsure, leave it out: the full path is the default.
+
 Add only what the ticket doesn't say. The worker comes back with decisions it can't make: answer them the way "A worker's question" says. When the plan opens with a few lines in plain words, pass those to the user with the decisions that are theirs. Verify from its evidence table and verdict.
 
 Write every answer you give the worker after the brief into the file the workflow names for the leader's answers (`leader-answers.md` in the ticket's folder, for the `workflow` skill in this repo). Add it at the end with the date, in the words you would send, then tell the worker it is there. The workflow's planner, reviewers and verdict agent read that file and never see a chat, so an answer that exists only in a message does not exist for them.
