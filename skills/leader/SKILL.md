@@ -25,7 +25,7 @@ The script also labels each enrolled chat: its terminal tab and tmux status bar 
 
 The replies arrive in your prompt looking as if the user typed "Worker N ready". They are the workers answering. When a worker does not reply, look at its screen before you call it unreachable.
 
-If the roster shows another session leading the same project, tell the user there are two leaders and let them choose. Run the roll call again when the user opens a new chat or asks who is on the team.
+If the roster shows another session leading the same project, tell the user there are two leaders and let them choose. Run the roll call again when the user opens a new chat or asks who is on the team. When the user says they have added workers, run `scripts/rollcall.sh --list` and count the chats, even when their number matches your roster: two new chats once sat idle for over an hour after the user's "you now have five" was read as the five already enrolled.
 
 ## When to hand off
 
@@ -121,7 +121,7 @@ Do not judge this from a plain screen capture. Claude Code and Codex fill an emp
 
 Do not rely on the worker's replies alone. Read its transcript to see what it ran, what failed and what it assumed. Reports smooth those over.
 
-Set a background wait on the transcript, the session's status or the worker's result file, then carry on with the user. Do not sit in a foreground polling loop. When you wait on a result file, have the brief ask for a fixed last line that the worker writes when it is finished (for example `STATUS: FINAL`), and wait for that line in that file only. Workers often save a draft stub first, so a wait that only checks the file exists fires early. So does a wait that greps for a word your own brief or pointer line also contains.
+Set a background wait on the transcript, the session's status or the worker's result file, then carry on with the user. Do not sit in a foreground polling loop. When you wait on a result file, have the brief ask for a fixed last line that the worker writes when it is finished (for example `STATUS: FINAL`), and wait for that line in that file only. Workers often save a draft stub first, so a wait that only checks the file exists fires early. So does a wait that greps for a word your own brief or pointer line also contains. If the worker's report reaches you first (typed into your pane), stop that wait before you answer (in Claude Code, with TaskStop), so its late completion doesn't need a reply of its own; stopping it sends no notification.
 
 Step in when the worker heads the wrong way, loops on the same error, is waiting on a question, or goes outside its limits. A short correction usually beats a restart. Start a fresh worker when the old one's context is full of a wrong idea.
 
@@ -183,7 +183,7 @@ If it fails, send it back with the exact failure. If you cannot verify something
 
 ## Report
 
-Lead with the result and how you verified it. Then list the decisions that need the user, each with your recommendation, and under "Decided for you" the choices you made in their place since you last listed them, one line each. Say which worker did the work and where the user can see it.
+Lead with the result and how you verified it. Then list the decisions that need the user, each with your recommendation, including small ones such as raising a ticket, deleting branches or a staging push: users often answer "go with your recommendation(s)", which leaves a decision that had none still open. Under "Decided for you" the choices you made in their place since you last listed them, one line each. Say which worker did the work and where the user can see it.
 
 Write for someone who has read neither the plan nor the code. Say in plain words what was done, what it means for them and what you need from them, before any detail. Name a file, a service or a ticket only when they have to act on it. Keep a report to about 150 words unless they ask for more.
 
