@@ -31,6 +31,15 @@ In [`skills/`](skills), for Claude Code and Codex:
 - [`create-verification-skill`](skills/create-verification-skill/SKILL.md) and
   [`maintain-verification-skill`](skills/maintain-verification-skill/SKILL.md): give a
   project its own skill for driving the app the way a user does, and keep it honest.
+- [`agent-evaluation`](skills/agent-evaluation/SKILL.md): prove that a change to a prompt,
+  a model or an agent made it better: real cases, a baseline, repeated runs, regressions
+  listed. With it, five skills for the evals themselves:
+  [`eval-audit`](skills/eval-audit/SKILL.md) (can an existing eval be trusted),
+  [`write-code-eval`](skills/write-code-eval/SKILL.md) (a check in code),
+  [`write-judge-prompt`](skills/write-judge-prompt/SKILL.md) and
+  [`validate-evaluator`](skills/validate-evaluator/SKILL.md) (a judge model, checked
+  against a person's labels) and [`error-discovery`](skills/error-discovery/SKILL.md)
+  (find the failure modes by reviewing real outputs). The last three need a person to label.
 - [`worktree-db`](skills/worktree-db/SKILL.md): give a git worktree its own database,
   Docker Compose project and ports, and clean them up safely. The worktree itself comes
   from the tool; this covers what the built-in worktrees leave shared.
@@ -64,6 +73,12 @@ version of each or is the tool being called:
 Lauren Tan ([poteto/plugins](https://github.com/poteto/plugins)), MIT; each folder keeps
 its licence or source note. Parts of `gauntlet` are adapted from
 [AmazingAng/old-coder](https://github.com/AmazingAng/old-coder), MIT.
+`eval-audit`, `write-code-eval`, `write-judge-prompt`, `validate-evaluator` and
+`error-discovery` are by Hamel Husain and Shreya Shankar
+([ai-evals-course/evals-skills](https://github.com/ai-evals-course/evals-skills)),
+Apache-2.0, unchanged. `agent-evaluation` is by Arjun Prabhulal
+([arjunprabhulal/agent-skills](https://github.com/arjunprabhulal/agent-skills)), MIT,
+unchanged.
 `karpathy-guidelines` is by Forrest Chang
 ([forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills)), MIT.
 
