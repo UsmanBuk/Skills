@@ -62,18 +62,39 @@ print(a.next_profile(a.accounts(), None, True) or "")' "$switcher" 2>/dev/null |
   # The agent gets two tools, Read and Bash, and no connectors, so it can't reach Jira, a drive,
   # a browser or another agent. Its shell runs in a sandbox that can't write to the code or the
   # ticket folder. Hooks are off, because a start-up hook's text would end up in the answer.
-  # A CLAUDE.local.md in a folder above the code holds that project's credentials. These agents
-  # log in to nothing, so it is not loaded for them and neither Read nor the shell can open it.
+  # A CLAUDE.local.md in a folder above the code holds that project's credentials, and so does
+  # a file only its owner may read (chmod 600: a login file, a token). These agents log in to
+  # nothing, so neither Read nor the shell can open one in the code folder or a folder above
+  # it, up to the home folder, and a CLAUDE.local.md is not loaded for them.
   settings="$(python3 - "$code" "$ticket" <<'PY'
-import json, sys
+import json, stat, sys
 from pathlib import Path
 
 code, ticket = sys.argv[1:]
-private = [str(folder / "CLAUDE.local.md") for folder in (Path(code), *Path(code).parents)
-           if (folder / "CLAUDE.local.md").is_file()]
+folders = [Path(code), *Path(code).parents]
+if Path.home() in folders:  # nothing above the home folder is the project's
+    folders = folders[:folders.index(Path.home()) + 1]
+local_md = [str(folder / "CLAUDE.local.md") for folder in folders
+            if (folder / "CLAUDE.local.md").is_file()]
+private = set(local_md)
+for folder in folders:
+    try:
+        entries = list(folder.iterdir())
+    except OSError:
+        continue
+    for path in entries:
+        if path.name in ("AGENTS.md", "CLAUDE.md"):  # the project's rules, which the agent must read
+            continue
+        try:
+            mode = path.stat().st_mode
+        except OSError:
+            continue
+        if stat.S_ISREG(mode) and not mode & 0o077:
+            private.update({str(path), str(path.resolve())})  # a link, and the file it points to
+private = sorted(private)
 print(json.dumps({
     "disableAllHooks": True,
-    "claudeMdExcludes": private,
+    "claudeMdExcludes": local_md,
     "permissions": {"deny": [f"Read(/{path})" for path in private]},
     "sandbox": {"enabled": True, "autoAllowBashIfSandboxed": True, "allowUnsandboxedCommands": False,
                 "failIfUnavailable": True,
