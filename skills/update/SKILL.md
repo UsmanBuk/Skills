@@ -37,7 +37,7 @@ Put a decision under "Needs you" when work has stopped on it, or will, and it is
 
 - a worker's question that nothing the user has already said answers, and that the leader skill's "A worker's question" does not make yours;
 - a step only the user can allow: push, open or merge a pull request, delete, send, install, spend;
-- a menu or a question on a worker's screen (the script says "no input box"), such as a permission or trust prompt, which is the user's to answer (the "This session belongs to another account" screen is yours: see the leader skill's "Usage limits");
+- a menu or a question on a worker's screen (the script says "no input box"), such as a permission or trust prompt, which is the user's to answer (the screens a worker shows after its launcher moved it to another account are yours: see the leader skill's "Usage limits");
 - work that failed its check and that you would not send back again without their word;
 - a choice between two reasonable readings of what they asked for.
 

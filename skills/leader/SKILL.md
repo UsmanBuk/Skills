@@ -148,7 +148,7 @@ A Claude Code worker sometimes shows a card under its last reply, headed "Heads 
 Accounts run out: a short window, a weekly limit, or the strongest model's own limit. `scripts/limits.py` prints each account's room and when a full one resets. It needs the machine's usage dashboard.
 
 - **Before you start or brief workers,** run it. Put each worker on the account or tool with the most room, not all on yours, and keep a long ticket off an account whose short window is nearly full.
-- **A worker stopped on "This session belongs to another account"** was moved by its launcher when its account ran out. Choose "Copy to … and continue", then "Continue". That is not a login. Never choose "Change login": a login, usage credits and a trust prompt stay with the user.
+- **A worker stopped on a screen after its launcher moved it** to another account, because its own ran out. On "trust this folder", choose yes when it names the folder the worker was already working in. On "This session belongs to another account", choose "Copy to … and continue", then "Continue". Neither is a login. Never choose "Change login": a login, usage credits and any other trust prompt stay with the user.
 - **A worker stopped at its limit with no account to move to:** don't hand it to the user. Run `scripts/limits.py --wait` in the background (`--wait codex` for a Codex worker). When it prints an account, tell the worker to continue where it left off. Tell the user once, with the reset time. Move the ticket to a worker on another tool only if the user called it urgent.
 - **When one account has the strongest model left,** it is for you, reviews and verdicts. Plans run a tier down, which the workflow skill's script does by itself.
 
