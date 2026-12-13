@@ -19,7 +19,7 @@ The whole update takes under a minute: one run of the script, then you write.
    - **Its "Heads up" card,** when it shows one.
    - **What it last got and last said.** For a Claude Code chat, the last message it got and its last reply. For a Codex chat, the last lines of its screen.
 
-   Its first line has the time: use that one.
+   Its first line has the time: use that one. Its last line gives the accounts' usage limits, when the machine has a usage dashboard. Mention them only when they matter: a worker is stopped at a limit, an account in use is full, or one account has the strongest model left. Say it in that worker's line, or in one line at the end.
 2. Add what the script can't see, from this conversation:
    - your own unfinished work, and each subagent or background job you started;
    - questions you asked the user that they have not answered;
@@ -37,7 +37,7 @@ Put a decision under "Needs you" when work has stopped on it, or will, and it is
 
 - a worker's question that nothing the user has already said answers, and that the leader skill's "A worker's question" does not make yours;
 - a step only the user can allow: push, open or merge a pull request, delete, send, install, spend;
-- a menu or a question on a worker's screen (the script says "no input box"), such as a permission or trust prompt, which is the user's to answer;
+- a menu or a question on a worker's screen (the script says "no input box"), such as a permission or trust prompt, which is the user's to answer (the "This session belongs to another account" screen is yours: see the leader skill's "Usage limits");
 - work that failed its check and that you would not send back again without their word;
 - a choice between two reasonable readings of what they asked for.
 

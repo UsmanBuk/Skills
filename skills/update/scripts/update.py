@@ -18,6 +18,9 @@ that a roll call enrolled under this leader it prints:
     of the transcript they came from;
   - for any other chat, and for one with no input box, the last lines of its screen.
 
+Its last line is the accounts' usage limits, from limits.py in the leader skill, when the
+machine has a usage dashboard.
+
 The input box and the card come from unsent.sh and headsup.sh in the leader skill.
 Claude Code's chat records (<config dir>/sessions/<pid>.json) are undocumented and may
 change. Tested on Claude Code 2.1.340 and Codex 0.174.0.
@@ -178,6 +181,13 @@ def main():
     chats = claude_chats()
     for number, session, pane, command in workers:
         worker(number, session, pane, command, chats)
+    for folder in LEADER_SCRIPTS:
+        if os.path.exists(f"{folder}/limits.py"):
+            limits = subprocess.run([sys.executable, f"{folder}/limits.py", "--line"],
+                                    capture_output=True, text=True).stdout.strip()
+            if limits:
+                print(f"\n{limits}")
+            break
 
 
 if __name__ == "__main__":

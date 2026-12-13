@@ -143,6 +143,15 @@ A Claude Code worker sometimes shows a card under its last reply, headed "Heads 
 - Put what holds in your report to the user, and say it came from the worker's card. Your next message to the worker removes the card, so your report may be the only place the user sees it.
 - Do not answer the card. The keys 1, 2 and 0 under it are the user's.
 
+### Usage limits
+
+Accounts run out: a short window, a weekly limit, or the strongest model's own limit. `scripts/limits.py` prints each account's room and when a full one resets. It needs the machine's usage dashboard.
+
+- **Before you start or brief workers,** run it. Put each worker on the account or tool with the most room, not all on yours, and keep a long ticket off an account whose short window is nearly full.
+- **A worker stopped on "This session belongs to another account"** was moved by its launcher when its account ran out. Choose "Copy to … and continue", then "Continue". That is not a login. Never choose "Change login": a login, usage credits and a trust prompt stay with the user.
+- **A worker stopped at its limit with no account to move to:** don't hand it to the user. Run `scripts/limits.py --wait` in the background (`--wait codex` for a Codex worker). When it prints an account, tell the worker to continue where it left off. Tell the user once, with the reset time. Move the ticket to a worker on another tool only if the user called it urgent.
+- **When one account has the strongest model left,** it is for you, reviews and verdicts. Plans run a tier down, which the workflow skill's script does by itself.
+
 ## A worker's question
 
 A worker that stops on a question waits until someone answers it. The user answers most of them with "go with your recommendation", often hours later. So answer the ones that are safe for you to answer, at once, and tell the user what you chose.
