@@ -3,9 +3,9 @@
 
   limits.py                one line per account, the one with the most room first
   limits.py --line         the same in one line, for an update
-  limits.py --wait [fable|codex]
-                           wait until a Claude account has room (for Fable, or the Codex
-                           account), then print it and exit. Run it in the background.
+  limits.py --wait [fable|codex|gemini]
+                           wait until a Claude account has room (for Fable, or the Codex or
+                           Gemini account), then print it and exit. Run it in the background.
 
 Reads the local usage dashboard (LIMITS_URL, default http://127.0.0.1:8787/api/usage).
 An account is full at 95%, where a chat's launcher moves it to another account.
@@ -23,6 +23,7 @@ from pathlib import Path
 URL = os.environ.get("LIMITS_URL", "http://127.0.0.1:8787/api/usage")
 LAST_GOOD = Path(os.environ.get("LIMITS_LAST_GOOD", Path.home() / ".local/share/ai-limits/last_good.json"))
 FULL = 95
+WORKERS = ("claude", "codex", "antigravity")  # the tools a worker chat runs in
 
 
 def read():
@@ -45,8 +46,13 @@ def read():
             # A reading from before the limit's reset is out of date: it is empty again.
             past = limit["reset"] is not None and limit["reset"] < now
             limit["percent"] = 0 if past else limit.get("percent") or 0
+            # The Google plan's other pool (Claude inside Antigravity) is not what a Gemini worker uses.
+            if account["tool"] == "antigravity" and "Gemini" not in limit["label"]:
+                limit["model"] = limit["label"]
         general = [l for l in account["limits"] if not l.get("model")]
         fable = [l for l in account["limits"] if l.get("model") == "Fable"]
+        if account["tool"] == "antigravity" and not general:
+            account["read"] = "no"  # no Gemini reading (agy on a Cloud login has no plan): never "has room"
         account["used"] = max((l["percent"] for l in general), default=0) if account["read"] != "no" else 100
         account["fable_used"] = max(account["used"], fable[0]["percent"]) if fable else None
     return accounts
@@ -67,7 +73,7 @@ def full_limit(account):
 
 
 def summary(accounts):
-    agents = [a for a in accounts if a["tool"] in ("claude", "codex")]
+    agents = [a for a in accounts if a["tool"] in WORKERS]
     room = sorted((a for a in agents if a["used"] < FULL), key=lambda a: a["used"])
     full = [full_limit(a) for a in agents if a["used"] >= FULL and a["read"] != "no"]
     fable = [a["name"] for a in agents if a["fable_used"] is not None and a["fable_used"] < FULL]
@@ -89,7 +95,7 @@ def main():
         while True:
             for a in sorted(accounts, key=lambda a: a["used"]):
                 used = a["fable_used"] if want == "fable" else a["used"]
-                tool = "codex" if want == "codex" else "claude"
+                tool = {"codex": "codex", "gemini": "antigravity"}.get(want, "claude")
                 if a["tool"] == tool and used is not None and used < FULL:
                     print(f"{a['name']} has room for {want}: {used:.0f}% used")
                     return
@@ -109,9 +115,9 @@ def main():
         parts.append("Fable left on: " + (", ".join(fable) or "none"))
         print("Limits: " + " · ".join(parts))
         return
-    for a in sorted(accounts, key=lambda a: (a["tool"] not in ("claude", "codex"), a["used"])):
+    for a in sorted(accounts, key=lambda a: (a["tool"] not in WORKERS, a["used"])):
         limits = " · ".join(f"{l['label']} {l['percent']:.0f}%{when(l['reset'])}" for l in a["limits"])
-        note = {"now": "", "old": "  (last reading)", "no": "not read"}[a["read"]]
+        note = {"now": "", "old": "  (last reading)", "no": ("  " if limits else "") + "not read"}[a["read"]]
         print(f"{a['tool']:<12}{a['name']:<10}{a.get('plan') or '':<14}room {100 - a['used']:>3.0f}%   {limits}{note}")
     print("Fable left on: " + (", ".join(fable) or "none"))
     if full:

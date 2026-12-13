@@ -14,10 +14,10 @@ An update is a snapshot. Don't start a check, don't wait for a worker, and don't
 The whole update takes under a minute: one run of the script, then you write.
 
 1. Run `scripts/update.py`, in this skill's folder, from your own tmux pane. If it can't tell which session is yours, give it your tmux session's name. It types into no chat. For each worker the roll call enrolled under you it prints:
-   - **Its state.** A Claude Code chat is `busy` (in a turn), `idle` (waiting for input) or `shell` (its turn is over and a background command it started is still running, usually a wait), with how long it has been so. A Codex chat has no such record, so read its state off its screen lines.
+   - **Its state.** A Claude Code chat is `busy` (in a turn), `idle` (waiting for input) or `shell` (its turn is over and a background command it started is still running, usually a wait), with how long it has been so. A Codex or Antigravity chat has no such record, so read its state off its screen lines.
    - **Its input box, when it is not clear.** Either text someone typed and did not send, or no box at all because a menu or a question is on the screen.
    - **Its "Heads up" card,** when it shows one.
-   - **What it last got and last said.** For a Claude Code chat, the last message it got and its last reply. For a Codex chat, the last lines of its screen.
+   - **What it last got and last said.** For a Claude Code chat, the last message it got and its last reply. For a Codex or Antigravity chat, the last lines of its screen.
 
    Its first line has the time: use that one. Its last line gives the accounts' usage limits, when the machine has a usage dashboard. Mention them only when they matter: a worker is stopped at a limit, an account in use is full, or one account has the strongest model left. Say it in that worker's line, or in one line at the end.
 2. Add what the script can't see, from this conversation:

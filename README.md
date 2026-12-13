@@ -10,9 +10,10 @@ In [`skills/`](skills), for Claude Code and Codex:
 
 - [`leader`](skills/leader/SKILL.md): lead other agent sessions from one chat. When
   to hand work off, how to brief a worker, how to watch it, how to verify its result,
-  and how to have it clean up before you clear its chat. For chats that run in tmux it
-  has three scripts: a roll call, a check that a chat's input box is clear before you
-  type into it, and a reader for the "Heads up" card a Claude Code worker is showing.
+  and how to have it clean up before you clear its chat. For chats that run in tmux
+  (Claude Code, Codex or the Antigravity CLI) it has three scripts: a roll call, a
+  check that a chat's input box is clear before you type into it, and a reader for the
+  "Heads up" card a Claude Code worker is showing.
   A Claude Code start-up hook tells a chat it is the leader.
 - [`update`](skills/update/SKILL.md): type `update` into a leader chat and
   get a short status: the decisions that need you first, each with a recommendation, then

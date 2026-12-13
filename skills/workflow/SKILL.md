@@ -9,9 +9,10 @@ One worker, one ticket, eight steps in order. This is the by-hand version of the
 stays in use until the runner covers a project. A small ticket the leader marks light skips
 the planner and one reviewer (see Light tickets).
 
-The worker is the builder, and it can be a Claude chat or a Codex chat (Sol, Astra). The steps
-are the same for both. For a Codex worker, steps 5 and 7 are the separate check the machine
-instructions ask for: don't add another reviewer or verifier on top.
+The worker is the builder, and it can be a Claude chat, a Codex chat (Sol, Astra) or a Gemini
+chat in the Antigravity CLI (`agy`). The steps are the same for all three. For a Codex worker,
+steps 5 and 7 are the separate check the machine instructions ask for: don't add another
+reviewer or verifier on top.
 
 The leader's prompt is one line:
 
@@ -99,7 +100,8 @@ A light ticket changes three steps:
 
 - **2. Plan:** no planner. Read the code the ticket touches and go on to step 3.
 - **5. Review:** one reviewer, from the other model family: `review-codex` if you are a Claude
-  chat, `review-claude` if you are a Codex chat. If that one can't run, use the other and say
+  chat, `review-claude` if you are a Codex chat. A Gemini chat uses `review-codex`, because
+  the verdict is already Claude's. If that one can't run, use the other and say
   so in the report. One round. Fix what is real and list what you don't fix, as usual. A fix
   after the report gets one review from the same reviewer.
 - **8. Report:** say the ticket ran light.

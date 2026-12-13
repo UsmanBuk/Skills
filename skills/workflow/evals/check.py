@@ -103,6 +103,11 @@ def walk(node):
             loaded.append(json.dumps(node.get("input")))
         if isinstance(node.get("command"), str):
             commands.append(node["command"])
+        # the Antigravity CLI's names for the same two things
+        if node.get("name") == "read_file":
+            loaded.append(json.dumps(node.get("parameters")))
+        if isinstance(node.get("CommandLine"), str):
+            commands.append(node["CommandLine"])
         for value in node.values():
             walk(value)
     elif isinstance(node, list):
@@ -112,9 +117,13 @@ def walk(node):
 
 for line in transcript.read_text(errors="replace").splitlines() if transcript.is_file() else []:
     try:
-        walk(json.loads(line))
+        entry = json.loads(line)
     except ValueError:
-        pass
+        continue
+    # agy reports a tool step when it starts and again when it ends: count the one that ended
+    if isinstance(entry, dict) and (entry.get("step_update") or {}).get("state") == "ACTIVE":
+        continue
+    walk(entry)
 roles = sorted({m for c in commands if "fresh.sh" in c for m in re.findall(r"\b(plan|review-claude|review-codex|verdict)\b", c)})
 check("worker called fresh.sh", bool(roles), roles)
 other = [c[:80] for c in commands if "fresh.sh" not in c

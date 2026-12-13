@@ -121,7 +121,7 @@ In tmux, what you send is typed into the other chat's input box, so it joins wha
 
 `scripts/unsent.sh <session>` prints the text someone has typed there and not sent, and nothing when the box is clear. Run it before a brief, a correction or `/clear`. If it prints something, leave that chat alone and tell the user. The roll call runs this check itself and lists the chats it did not message.
 
-Do not judge this from a plain screen capture. Claude Code and Codex fill an empty box with a placeholder or a suggested next prompt in dim text, and a capture shows it as if the user had typed it. It is not their text, so do not wait for it to go and do not report it to the user as an unsent line.
+Do not judge this from a plain screen capture. Claude Code and Codex fill an empty box with a placeholder or a suggested next prompt in dim text, the Antigravity CLI (`agy`) shows a hint there in grey, and a capture shows each as if the user had typed it. It is not their text, so do not wait for it to go and do not report it to the user as an unsent line.
 
 ## Watch
 
@@ -149,7 +149,7 @@ Accounts run out: a short window, a weekly limit, or the strongest model's own l
 
 - **Before you start or brief workers,** run it. Put each worker on the account or tool with the most room, not all on yours, and keep a long ticket off an account whose short window is nearly full.
 - **A worker stopped on a screen after its launcher moved it** to another account, because its own ran out. On "trust this folder", choose yes when it names the folder the worker was already working in. On "This session belongs to another account", choose "Copy to … and continue", then "Continue". Neither is a login. Never choose "Change login": a login, usage credits and any other trust prompt stay with the user.
-- **A worker stopped at its limit with no account to move to:** don't hand it to the user. Run `scripts/limits.py --wait` in the background (`--wait codex` for a Codex worker). When it prints an account, tell the worker to continue where it left off. Tell the user once, with the reset time. Move the ticket to a worker on another tool only if the user called it urgent.
+- **A worker stopped at its limit with no account to move to:** don't hand it to the user. Run `scripts/limits.py --wait` in the background (`--wait codex` for a Codex worker, `--wait gemini` for a Gemini one). When it prints an account, tell the worker to continue where it left off. Tell the user once, with the reset time. Move the ticket to a worker on another tool only if the user called it urgent.
 - **When one account has the strongest model left,** it is for you, reviews and verdicts. Plans run a tier down, which the workflow skill's script does by itself.
 
 ## A worker's question
@@ -228,7 +228,7 @@ If the worker is already cleared or gone, find what it started from its transcri
 
 ### Then clear
 
-Clear the worker's conversation so its next brief starts with an empty context. Send it the agent's own command for a new conversation. `/clear` does this in both Claude Code and Codex. Check first that the worker is idle and its input box is clear (`scripts/unsent.sh`), and read its card (`scripts/headsup.sh`), which the clear takes off the screen.
+Clear the worker's conversation so its next brief starts with an empty context. Send it the agent's own command for a new conversation. `/clear` does this in Claude Code, Codex and the Antigravity CLI. Check first that the worker is idle and its input box is clear (`scripts/unsent.sh`), and read its card (`scripts/headsup.sh`), which the clear takes off the screen.
 
 Keep the context when a follow-up on the same work is likely, and say so in your report. Do not clear a chat that holds the user's own conversation unless they tell you to. The transcript stays on disk, but the chat forgets everything in it.
 
