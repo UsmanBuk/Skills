@@ -8,6 +8,8 @@ set -euo pipefail
 shopt -s nullglob
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# Turn on the repo's pre-commit hook, which refuses a commit that takes a skill over its size limit.
+git -C "$REPO_DIR" config core.hooksPath .githooks
 # Codex reads ~/.agents/skills. It also still reads ~/.codex/skills and lists a
 # skill found in both twice, so only one of them is a target.
 declare -A DIRS=([claude]="$HOME/.claude/skills" [codex]="$HOME/.agents/skills")

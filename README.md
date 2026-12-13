@@ -157,6 +157,12 @@ scripts/sync.sh                        # links every skill into the Claude Code 
 `validate.sh` needs [uv](https://docs.astral.sh/uv/). It runs on every push and
 pull request too.
 
+Each `SKILL.md` has a size limit, so a skill can't keep growing: 16,000 bytes, or the
+skill's own figure in `scripts/check-size.sh` (`leader` 22,000, `workflow` 18,000). Over the
+limit, `validate.sh` fails and the pre-commit hook that `sync.sh` turns on refuses the commit.
+To add something, take something out: merge rules that say the same thing, cut a story down
+to its rule, or move detail to a file beside `SKILL.md`.
+
 A skill copied from elsewhere keeps a `SOURCE.md` whose `Source:` line links the
 upstream folder or file at a commit. `scripts/check-upstream.py <skills-folder>...`
 lists the copied skills whose upstream changed after that commit. It only reports;
@@ -189,7 +195,8 @@ targets.conf                  which tools sync.sh links a skill into, where the 
 skills.sh.json                tells the skills CLI to look in codex/skills/ too
 .claude-plugin/               plugin manifest, read by both Claude Code and Codex
 mcp/servers.json              the MCP servers scripts/mcp-setup.py adds to both tools
-scripts/                      new-skill.sh, validate.sh, sync.sh, check-upstream.py, mcp-setup.py
+scripts/                      new-skill.sh, validate.sh, check-size.sh, sync.sh, check-upstream.py, mcp-setup.py
+.githooks/                    pre-commit: runs check-size.sh on what is being committed
 .github/workflows/            runs validate.sh in CI
 ```
 

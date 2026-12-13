@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Refuse a commit that takes a skill over its size limit. scripts/sync.sh turns this on; by hand:
+#   git config core.hooksPath .githooks
+exec "$(git rev-parse --show-toplevel)/scripts/check-size.sh" --staged
