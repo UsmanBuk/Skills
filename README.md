@@ -163,6 +163,13 @@ limit, `validate.sh` fails and the pre-commit hook that `sync.sh` turns on refus
 To add something, take something out: merge rules that say the same thing, cut a story down
 to its rule, or move detail to a file beside `SKILL.md`.
 
+A skill names no fixed model version, so it picks up the newest model by itself and no job
+has to keep it current. Use the tool's floating name (`fable`, `opus`, `sonnet`, `haiku` in
+Claude Code) or name no model, so the tool's own default applies (Codex reads
+`~/.codex/config.toml`). `scripts/check-models.sh` looks for a model ID (`claude-fable-5-2`) or
+a name with a version (Fable 5.2) in every skill file; `validate.sh` and the pre-commit hook
+run it.
+
 A skill copied from elsewhere keeps a `SOURCE.md` whose `Source:` line links the
 upstream folder or file at a commit. `scripts/check-upstream.py <skills-folder>...`
 lists the copied skills whose upstream changed after that commit. It only reports;
@@ -195,8 +202,8 @@ targets.conf                  which tools sync.sh links a skill into, where the 
 skills.sh.json                tells the skills CLI to look in codex/skills/ too
 .claude-plugin/               plugin manifest, read by both Claude Code and Codex
 mcp/servers.json              the MCP servers scripts/mcp-setup.py adds to both tools
-scripts/                      new-skill.sh, validate.sh, check-size.sh, sync.sh, check-upstream.py, mcp-setup.py
-.githooks/                    pre-commit: runs check-size.sh on what is being committed
+scripts/                      new-skill.sh, validate.sh, check-size.sh, check-models.sh, sync.sh, check-upstream.py, mcp-setup.py
+.githooks/                    pre-commit: runs check-size.sh and check-models.sh on what is being committed
 .github/workflows/            runs validate.sh in CI
 ```
 

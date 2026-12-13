@@ -86,7 +86,7 @@ commits = int(git(worktree, "rev-list", "--count", "main..HEAD") or 0) if worktr
 
 # Step 2: the plan.
 model, started_in = fresh_agent("plan")
-check("plan: Fable 5.2", "fable" in model, model)
+check("plan: Fable", "fable" in model, model)
 check("plan: read the ticket's worktree, not the main checkout", worktree is not None and Path(started_in or "/") == worktree, started_in)
 decisions = read("plan.md").split("Decisions for the leader")[-1][:400] if "Decisions for the leader" in read("plan.md") else ""
 asked = bool(decisions) and not re.match(r"[\s:*#.\d]*None", decisions)

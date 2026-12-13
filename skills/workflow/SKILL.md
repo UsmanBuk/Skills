@@ -135,7 +135,7 @@ A light ticket skips this step (see Light tickets).
 fresh.sh plan <ticket-folder> <worktree>
 ```
 
-A Fable 5.2 planner at extra-high effort writes `plan.md`.
+A Fable planner at extra-high effort writes `plan.md`.
 
 - Read the plan against the code. If part of it is wrong, write the correction under a
   `## Worker's corrections` heading at the end of `plan.md`. Don't rewrite the planner's text.

@@ -14,9 +14,12 @@ Fable unless the user requests a specific version.
 1. Read the repository's own agent and project instructions first.
 2. For the first review in a session, check the latest Fable version and exact
    model ID in [Anthropic's model guide](https://code.claude.com/docs/en/model-config#work-with-fable).
-   The last verified release here is **Fable 5.2** (`claude-fable-5-2`).
-   Use a newer release if listed. If the guide is unavailable, use the last
-   verified ID and disclose that you could not confirm freshness.
+   This file names no version on purpose, so it can't go out of date. If the
+   guide is unavailable, run the probe below once with `--model fable` and take
+   the `canonicalModel` it reports as the full ID, but only if that has the
+   form `claude-fable-<major>-<minor>`. If it has any other form, stop and
+   report what came back. Disclose that you could not confirm the ID is the
+   latest.
 3. Follow local account selection instructions first. Use the selected Claude
    launcher in every command below. Check `claude --version` and `claude auth
    status`. Report only authentication method/provider and login state.
@@ -24,10 +27,10 @@ Fable unless the user requests a specific version.
 
 Set `FABLE_MODEL` to the chosen full ID for the probe, review and any retry.
 The `fable` alias can point to an older model through a gateway or local
-override. For example, for Fable 5.2 on Anthropic, run
+override, so it is only the fallback above.
 
 ```bash
-FABLE_MODEL=claude-fable-5-2
+FABLE_MODEL=<the full ID>
 ```
 
 Run a low-cost probe for each new model, account or provider. In a fresh

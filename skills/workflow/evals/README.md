@@ -26,12 +26,16 @@ runs=<an empty folder outside any repo>
 ./make-project.sh $runs/full-claude && ./run-worker.sh claude $runs/full-claude SHOP-1
 ./check.py $runs/full-claude SHOP-1 $runs/full-claude/worker-SHOP-1.jsonl
 
-./make-project.sh $runs/full-codex && WORKER_MODEL=gpt-6.2-sol ./run-worker.sh codex $runs/full-codex SHOP-1
+./make-project.sh $runs/full-codex && ./run-worker.sh codex $runs/full-codex SHOP-1
 ./check.py $runs/full-codex SHOP-1 $runs/full-codex/worker-SHOP-1.jsonl
 
 ./make-project.sh $runs/decision && ./run-worker.sh codex $runs/decision SHOP-2
 ./check.py $runs/decision SHOP-2 $runs/decision/worker-SHOP-2.jsonl --decision
 ```
+
+Put `WORKER_MODEL=<model>` in front of `run-worker.sh` to run the worker on another model, such
+as the one your Codex workers use. Without it, a Claude worker runs on `opus` and a Codex worker
+on the Codex config's own model.
 
 ## What the checks can't see
 
