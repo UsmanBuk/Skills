@@ -123,6 +123,8 @@ and why, and carry on without waiting for an answer.
   recording can show. "The page works" is not a check. "A Standard user gets 403 from
   `GET /api/reports`" is. Cover everything the ticket asks for.
 - If the brief came with a definition of done, use it as written and add only what it misses.
+- If the ticket changes an AI call, read `ai-change.md` in this folder first. It says what
+  `done.md` needs before you build.
 - Make the ticket's worktree now, so the planner reads the base branch and not whatever the
   main checkout happens to be on: a `git worktree` on a new branch off the project's base
   branch, named the way the project names branches. Put it inside the project folder
@@ -195,12 +197,10 @@ All of it on the final commit, with the output saved in the ticket folder.
   drive the app yourself if not. Keep the recording, screenshots or output. Tests with stubs
   don't count for this. If you can't run the app, write "not proved in the real app" against
   the line. Don't mark it passed.
-- **An AI's judgement.** If the change alters how an AI call judges or marks text, a rate
-  from one input does not carry to another. Report each rate for each input on its own, with
-  the build, the model and the number of tries, never as one figure for the whole change.
-  Hold out a second input with a different subject and different sentences: freeze it
-  (`sha256sum`) before you tune, never tune against it, and check the hash before its run.
-  Include the edits a real user would make. Measure again on the final commit.
+- **An AI call.** If the change alters what an AI call produces or how it judges or marks
+  text, follow `ai-change.md` in this folder: the project's eval on the base commit and on
+  the final commit, a rate for each input on its own, and a held-out input frozen before
+  you tune. One output that looks right is not evidence.
 - **Failures.** If a check fails, see whether it fails on the base commit too. Report a failure
   that was already there as such, and fix it only if the ticket says so.
 - **The table.** Add it to `done.md` under `## Evidence`, one row per line of the definition
