@@ -70,12 +70,7 @@ answer as `<role>-1.md`. Each one takes minutes, so run it in the background and
 - A reviewer and the verdict agent judge the commit the worktree is on when they start. The
   script stops if anything there is uncommitted, so commit first.
 - Each agent reads the code itself. The Claude ones have two tools, Read and a shell that can't
-  write to the code or the ticket folder, and no connectors. They can't open a
-  `CLAUDE.local.md`, or a file only its owner may read (`chmod 600`), in the code folder or a
-  folder above it, up to the home folder. That is where a project keeps its credentials, so
-  keep a login file owner-only. The Codex one runs read-only, and only its prompt keeps it out
-  of credential files, `CLAUDE.local.md` included. It can still read one if a project file
-  tells it to.
+  write to the code or the ticket folder, and no connectors. The Codex one runs read-only.
 - None of them can load a skill, and the project's skills are not listed to them. Their prompt
   sends the planner and the reviewers to the project's skills folders, to read the skills that
   cover what the ticket touches.
