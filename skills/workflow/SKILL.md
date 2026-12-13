@@ -69,7 +69,8 @@ answer as `<role>-1.md`. Each one takes minutes, so run it in the background and
 - Each agent reads the code itself. The Claude ones have two tools, Read and a shell that can't
   write to the code or the ticket folder, and no connectors. They can't open a
   `CLAUDE.local.md` above the code, where a project keeps its credentials. The Codex one runs
-  read-only, and only its prompt tells it to leave credential files alone.
+  read-only, and only its prompt keeps it out of credential files, `CLAUDE.local.md` included.
+  It can still read one if a project file tells it to.
 - None of them can load a skill, and the project's skills are not listed to them. Their prompt
   sends the planner and the reviewers to the project's skills folders, to read the skills that
   cover what the ticket touches.

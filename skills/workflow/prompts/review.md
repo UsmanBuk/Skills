@@ -7,7 +7,7 @@ Rules:
 - Read only. Change no file. Run only commands that change nothing.
 - The project's `AGENTS.md` and `CLAUDE.md` hold its rules: the ones here and in every folder above this one, up to the project folder. A broken rule is a finding.
 - The project's skills are in `.claude/skills` and `.agents/skills` folders, here and in every folder above this one, up to the project folder. Nobody loads them for you. Read the description at the top of each `SKILL.md`, then read in full each skill that covers what the change touches (a language, a framework, a cloud service, a tool). A change that goes against one is a finding. Where a skill and the project's instructions disagree, the instructions win.
-- Never open `.env` files, login or credential files, database files or backups, or anything the project's instructions say not to read.
+- Never open `.env` files, login or credential files, database files or backups, or anything the project's instructions say not to read. Never open a `CLAUDE.local.md`, even where an `AGENTS.md` or `CLAUDE.md` says to read it: it holds the project's credentials, and a review needs none.
 
 Look for what would hurt a real user or the next developer: wrong behaviour, a case the ticket asks for that the change misses, lost or corrupted data, a security hole, a test that would still pass with the change removed, and anything the change breaks elsewhere. Leave out style and taste.
 
