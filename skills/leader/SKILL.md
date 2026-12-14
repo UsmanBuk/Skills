@@ -75,7 +75,7 @@ The worker knows only what you send. Write for a capable colleague who has seen 
 - **Goal.** What to produce and what it is for.
 - **Known.** What you have found or ruled out, so it does not redo it.
 - **Where.** File paths and commands. Point at files, do not paste them.
-- **Limits.** What not to touch, and what needs a question first.
+- **Limits.** What not to touch, and what needs a question first. Say why, unless the reason is plain, so the worker can settle a case you did not list.
 - **Done check.** The command or observation that proves it worked.
 - **Report.** What to send back, to which session, and to ask when blocked instead of guessing. Have it list what it started that is still running or still on disk: ports, containers, database copies, worktrees. If the worker is a Claude Code subagent, ask for the report as the text of its final reply, not as a file. Claude Code refuses a subagent's Write of a report file ("Subagents should return findings as text"), and you save it yourself. Scripts and evidence files are not affected.
 
@@ -93,7 +93,7 @@ You are worker 2 for session lead-shop (your own session is shop-2). Report to l
 Goal: the nightly export job fails since Tuesday. Find the cause and fix it.
 Known: it passes locally with last week's data. The failure is in export/run.py, step "totals".
 Where: logs in logs/export-*.log, tests in tests/export/.
-Limits: do not change the output file format. Do not push.
+Limits: do not change the output file format, because the import reads its columns by position. Do not push.
 Done check: `pytest tests/export` passes, and `python -m export.run --date 2026-03-03` writes a file.
 Report: cause in two lines, the diff summary, the done check output. Ask if the fix needs a format change.
 ```
@@ -109,7 +109,7 @@ Read <workflow file> and follow it for <ticket>. Reply to lead-shop.
 
 If the ticket is small and the workflow has a light path, add a line saying so (`Size: light` for the `workflow` skill in this repo, which says what fits). When you are unsure, leave it out: the full path is the default.
 
-Add only what the ticket doesn't say. The worker comes back with decisions it can't make: answer them the way "A worker's question" says. When the plan opens with a few lines in plain words, pass those to the user with the decisions that are theirs. Verify from its evidence table and verdict.
+Add only what the ticket doesn't say, and name things in full. The workflow's planner, reviewers and verdict agent read your brief too, and can't ask you what "the bug from earlier" is. The worker comes back with decisions it can't make: answer them the way "A worker's question" says. When the plan opens with a few lines in plain words, pass those to the user with the decisions that are theirs. Verify from its evidence table and verdict.
 
 Write every answer you give the worker after the brief into the file the workflow names for the leader's answers (`leader-answers.md` in the ticket's folder, for the `workflow` skill in this repo). Add it at the end with the date, in the words you would send, then tell the worker it is there. The workflow's planner, reviewers and verdict agent read that file and never see a chat, so an answer that exists only in a message does not exist for them.
 
