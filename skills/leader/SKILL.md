@@ -145,12 +145,12 @@ A Claude Code worker sometimes shows a card under its last reply, headed "Heads 
 
 ### Usage limits
 
-Accounts run out: a short window, a weekly limit, or the strongest model's own limit. `scripts/limits.py` prints each account's room and when a full one resets. It needs the machine's usage dashboard.
+`scripts/limits.py` uses the local usage dashboard to show each account's room and reset times for full accounts. Short windows, weekly limits and the strongest model's own limit all count.
 
-- **Before you start or brief workers,** run it. Put each worker on the account or tool with the most room, not all on yours, and keep a long ticket off an account whose short window is nearly full.
+- **Before starting or briefing workers,** run it. Pick the first account or tool listed for each worker (most room first, "use last" accounts last). Don't put everyone on yours. Avoid nearly full short windows for long tickets.
 - **A worker stopped on a screen after its launcher moved it** to another account, because its own ran out. On "trust this folder", choose yes when it names the folder the worker was already working in. On "This session belongs to another account", choose "Copy to … and continue", then "Continue". Neither is a login. Never choose "Change login": a login, usage credits and any other trust prompt stay with the user.
-- **A worker stopped at its limit with no account to move to:** don't hand it to the user. Run `scripts/limits.py --wait` in the background (`--wait codex` for a Codex worker, `--wait gemini` for a Gemini one). When it prints an account, tell the worker to continue where it left off. Tell the user once, with the reset time. Move the ticket to a worker on another tool only if the user called it urgent.
-- **When one account has the strongest model left,** it is for you, reviews and verdicts. Plans run a tier down, which the workflow skill's script does by itself.
+- **If a worker hits its limit with no account to switch to,** handle the wait yourself. Run `scripts/limits.py --wait` in the background (`--wait codex` for Codex, `--wait gemini` for Gemini). Tell the user the reset time once. When it prints an account, tell the worker to resume. Move the ticket to another tool only if the user called it urgent.
+- **When only one account has the strongest model left,** reserve it for yourself, reviews and verdicts. The workflow automatically plans one tier down.
 
 ## A worker's question
 

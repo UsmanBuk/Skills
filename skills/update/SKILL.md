@@ -25,9 +25,9 @@ The whole update takes under a minute: one run of the script, then you write.
    - questions you asked the user that they have not answered;
    - questions a worker sent you that you have not answered or passed on;
    - choices you made in the user's place since your last update (the leader skill's "A worker's question").
-3. Write the update. Don't open transcripts, ticket files or diffs to fill it in. There are two exceptions. For a worker whose line you would otherwise get wrong, read the end of its transcript (the script prints the path) and nothing more. After a compaction, when you can't tell which of your own choices you have listed, read the entries marked "Decided by the leader" in the open tickets' files for the leader's answers.
+3. Write the update. Don't open transcripts, ticket files or diffs to fill it in. There are three exceptions; the third, a new leader chat, is in the next paragraph. For a worker whose line you would otherwise get wrong, read the end of its transcript (the script prints the path) and nothing more. After a compaction, when you can't tell which of your own choices you have listed, read the entries marked "Decided by the leader" in the open tickets' files for the leader's answers.
 
-When you know too little to say where something stands, as in a new chat or after a compaction, write "not checked" in that line. Don't rebuild the history first.
+When you know too little to say where something stands after a compaction, write "not checked" in that line. Don't rebuild the history first. A new leader chat is different: there, "not checked" on every line tells the user nothing. Before its first update, read the end of the previous leader chat for the same project (its transcript), the project's current-work file and the pull requests merged since that chat ended, and write the update from those.
 
 With no workers, the update covers your own work, in the same layout. Where chats don't run in tmux, collect the same facts the way the machine's instruction files say.
 

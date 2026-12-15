@@ -163,7 +163,13 @@ A Fable planner at extra-high effort writes `plan.md`.
 
 ## 4. Clean up
 
-Run `simplify`, then `deslop`, on the diff. Rerun the tests and commit.
+Run `simplify`, then `deslop`, on the ticket diff. Rerun the tests and commit any fixes.
+
+Gemini (`agy`) must use read-only subagents for both skills in `~/.agents/skills/`.
+Use `invoke_subagent` to start three in parallel for `simplify` (reuse, quality, efficiency).
+Wait for all three and apply confirmed fixes yourself. Then send the updated diff to a
+fourth subagent for `deslop`, wait and apply confirmed fixes. If a subagent can't run,
+ask the leader before proceeding. Never substitute your own review.
 
 ## 5. Review
 

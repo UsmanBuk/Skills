@@ -5,6 +5,7 @@
 # earlier run is kept as <role>-1.md, <role>-2.md and so on.
 # The prompt is prompts/<role>.md with the paths filled in. Nothing else is added to it.
 # A Claude run that hits a usage limit starts again on the next account, then on Opus.
+# A Claude run on Fable has no advisor tool. A run on Opus keeps the advisor that the settings name.
 # A review or a verdict judges the commit the code folder is on when it starts, so the script
 # stops if anything there is uncommitted. Before a verdict it runs check-done.py on done.md.
 set -euo pipefail
@@ -58,7 +59,7 @@ else
     python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import autoswitch as a
 fable = "fable" in sys.argv[2]
 accs = a.accounts()
-room = sorted((fable and n in a.FABLE_LAST, a.used(accs.get(n), fable), i, n) for i, n in enumerate(a.ORDER))
+room = sorted((n in a.LAST, a.used(accs.get(n), fable), i, n) for i, n in enumerate(a.ORDER))
 names = [r[3] for r in room if r[1] < a.THRESHOLD]
 if not fable and "optimus" in names:
     names.remove("optimus"); names.insert(0, "optimus")
@@ -95,7 +96,11 @@ PY
   run_on() {
     local config="$HOME/.claude-$1"
     [[ $1 != optimus ]] || config="$HOME/.claude"
-    CLAUDE_CONFIG_DIR="$config" claude -p "$prompt" --model "$model" --effort "$effort" \
+    local env=(CLAUDE_CONFIG_DIR="$config")
+    # A Fable run gets no advisor. Its only allowed advisor is Fable itself, which sees the same
+    # conversation and took 38% of these runs' Fable (December 2026). An Opus run keeps it.
+    [[ $model != *fable* ]] || env+=(CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1)
+    env "${env[@]}" claude -p "$prompt" --model "$model" --effort "$effort" \
       --permission-mode bypassPermissions --tools Bash Read --strict-mcp-config \
       --settings "$settings" --output-format stream-json --verbose < /dev/null > "$log" 2>&1 || true
     python3 - "$log" > "$out" <<'PY'
