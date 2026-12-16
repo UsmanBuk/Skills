@@ -1,20 +1,13 @@
 ---
 name: reflect
-description: Review the session and save what is worth keeping (corrections, gotchas, decisions, workflows) to memory, a hookify rule, a skill or CLAUDE.md, and propose trims to stale or bloated instruction files. Use for /reflect, "capture what you learned", "tidy my CLAUDE.md", wrapping up a session, or reviewing the nightly reflect proposals. Proposes before it writes.
+description: Use when the user says "reflect", runs /reflect, asks to capture lessons or wrap up a session, tidy CLAUDE.md or AGENTS.md, or review nightly proposals. Reuse completed overnight Opus and Sol reports, run paired checks on new evidence and ask before applying changes.
 ---
 
-# Reflect — turn a session into durable knowledge
+# Reflect
 
-The first time you solve a problem it costs research; if the lesson is written down, the
-next occurrence costs minutes. This skill is the capture half of that loop. It reads back
-over what just happened, finds the few things genuinely worth keeping, and files each one
-where it'll actually get recalled — almost always the project's **auto-memory**, sometimes
-a **hookify** rule, a **skill**, or **CLAUDE.md**.
+Keep the few lessons that change future work. Empty is a valid outcome.
 
-The whole value rests on being selective and honest. A memory store full of low-signal
-entries is worse than a small curated one, because it buries the load-bearing facts. So the
-default posture is skeptical: most of a session is not worth saving, and saying "nothing
-here worth keeping" is a perfectly good outcome. Never manufacture entries to look thorough.
+**Start here.** On /reflect or “reflect”, check this project's nightly queue first unless the user limited the scope. In a fresh morning chat, show the pending review. Reuse saved paired results. Run the interactive Opus and Sol check only for new session evidence, new TIDY findings or older unpaired proposals. Never spawn reviewers from another reviewer.
 
 ## Where things live
 
@@ -29,7 +22,7 @@ turned into `-`:
 └── <slug>.md          # one fact per file, with frontmatter
 ```
 
-If the directory or `MEMORY.md` doesn't exist yet, create it; start the index with a
+If the directory or `MEMORY.md` is missing, create it only when applying an approved memory. Start the index with a
 `# Project Memory` heading and add sections as entries need them.
 
 `MEMORY.md` is the entrypoint — read it first, both to dedup against what already exists and
@@ -44,26 +37,32 @@ Also read the project's own instruction files before proposing anything: `CLAUDE
 This section applies only on a machine that has the nightly job, which is not part of this
 skill. Without it there is no queue: skip to the pass.
 
-A cron job (`~/.claude/reflect/run.sh`, 23:15 UK) runs for every project under `~/Projects`
-that had an interactive session that day, plus any listed in `~/.claude/reflect/projects.conf`,
-minus `~/.claude/reflect/exclude.conf` (`projects.py` decides; worktrees and sub-repos count
-towards their parent project). It condenses the day's sessions and has a headless Claude run
-steps 1 to 4 below, writing proposals to `~/.local/share/claude-reflect/pending/<project>/<date>.md`
-without touching memory. A global SessionStart hook mentions when files are waiting for the
-project you've opened.
+At 23:15 UK `~/.claude/reflect/run.sh` collects filtered interactive Claude, Codex and
+Gemini messages from the last 24 hours per project. Opus and Sol independently review
+the same evidence. The job saves nonempty comparisons in
+`~/.local/share/claude-reflect/pending/<project>/<date>.md` for approval.
 
-When reviewing the queue, treat those files as the step-4 output and go straight to step 5.
-The nightly pass saw user and assistant text plus a short, redacted line for each failed tool
-call, but no other tool output, so re-check any proposal against MEMORY.md and the current
-files before presenting it, since things may have changed since it was written. Merge
-duplicates across dates.
+Run `python3 ~/.claude/reflect/projects.py queue-key "$PWD"` from the project directory.
+Use exactly that key for `<project>`. Never guess from a folder name. Empty output means skip the queue. Report a
+failed lookup as unchecked. Read only this project's pending folder and rejection file.
+Check `~/.local/share/claude-reflect/failures/<project>.txt` for an incomplete run.
+Use pasted reports directly when supplied.
+
+- A first line of `<!-- reflect-pair-v1: Opus + Sol -->` means both reviews finished.
+  Recheck against current memory, instructions and files, then go straight to step 5.
+  Never send that report through the pair again. A grouped item may have one reviewer
+  or conflicting proposals. Keep that distinction and merge equivalent wording.
+- Older reports lack that marker. Run the pair on their unresolved proposals only.
+  Skip empty reports. Keep each file and item number attached to the result.
+- Merge duplicates across dates. Show unresolved choices first. A queue-only request
+  needs no fresh session sweep. When the user also requests a session pass, review
+  only the additional evidence and return one combined list.
 
 When the user turns a queued proposal down, append one line to
 `~/.local/share/claude-reflect/rejected/<project>.md`: the date, the target file or slug, what
 it proposed in a few words, and his reason. The nightly pass reads that file and won't propose
 the same thing again. After he has decided on every item in a file, delete that file so the
-hook stops reminding. If the user ran `/reflect` for the current session too, do that pass as
-normal and mention any pending files at the end.
+hook stops reminding. Never close an undecided item.
 
 ## The pass, step by step
 
@@ -109,7 +108,7 @@ it (and removing its `MEMORY.md` pointer). One fact per file; don't bundle unrel
 | Fact / gotcha / decision / preference | auto-memory file + `MEMORY.md` pointer | write directly (format below) |
 | Mechanical, enforceable correction (a mistake a hook could *physically* block) | a **hookify** rule | hand off to `/hookify` — describe the behavior to prevent; don't hand-write hook JSON. A hookify rule only applies in the project whose `.claude/` folder holds it; a rule for every project is a hook in `~/.claude/settings.json`, added with the `update-config` skill |
 | Repeated multi-step workflow worth a command | a new **skill** | hand off to `skill-creator` — never hand-write a `SKILL.md`; project-local (`<project>/.claude/skills/`) unless it's useful everywhere |
-| Durable, always-on instruction | **CLAUDE.md** (shared) or **CLAUDE.local.md** (personal/secret) | edit the file directly |
+| Durable, always-on instruction | Shared rules in **AGENTS.md** and **CLAUDE.md**. Scope tool-specific rules to Codex in AGENTS.md or Claude in CLAUDE.md. Personal guidance goes in CLAUDE.local.md | Keep one rule with a pointer where needed. Edit a shared symlink target once |
 | Long-form runbook / playbook | the project's docs folder (e.g. `.project/docs/<name>.md`), outside any git repo unless the team should see it | write the doc, add a `reference` memory pointing at it |
 
 Most things are a memory file. Reach for hookify only when a rule is concrete enough to
@@ -178,9 +177,23 @@ Keep this step honest and small:
 The unattended nightly pass skips this sweep, because it would repeat itself every night.
 There, propose an instruction-file fix only when the day's sessions directly exposed one.
 
+### Opus and Sol check (interactive only)
+
+For new session evidence, unpaired legacy proposals or fresh TIDY findings only, follow [the paired review instructions](pair.md).
+Run the helper from the project root. Substitute real evidence for the example and wait for both results.
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/review_pair.py" <<'REFLECT_INPUT'
+claude | proof-size | User chose a small proof because the kiosk is narrow.
+current | proof-size | AGENTS.md still specifies full size.
+REFLECT_INPUT
+```
+
+Use only sanitised evidence suitable for both providers. No raw transcripts, secrets, private client data or personal details. If nothing can be sent, say why the pair did not run. A failed or partial run must be labelled incomplete. Never present it as agreement.
+
 ### 5. Propose, then apply
 
-Present the candidates as a short list before writing anything — the memory is curated and
+Combine the completed reviews into one short list before writing anything — the memory is curated and
 the user wants the final say. For each item show: **what** it captures, **why** it's worth
 keeping, its **destination**, and the **exact content** that'll be written. Then write only
 what's approved. Memory files you write directly; hookify rules and skills you hand off to
@@ -234,27 +247,9 @@ Then add one line to `MEMORY.md` under the matching section, never the content i
 
 ## Example proposal
 
-```
-From this session, 3 worth keeping (1 update, 1 new, 1 handoff):
-
-1. UPDATE  project_migration_019_revid_too_long.md
-   What: PROD still blocked; DEV+UAT fixed by widening alembic_version to varchar(64).
-   Why:  The existing memory predates the UAT fix — correct it in place.
-
-2. NEW  feedback_propose_before_writing_memory.md  (type: feedback)
-   What: Always show proposed memory writes before applying them.
-   Why:  User curates memory and wants the final say.
-
-3. HOOKIFY  (no memory file)
-   What: Nudge "/reflect?" when the user says "that worked" / "it's fixed".
-   Why:  Cheap reminder to capture while context is fresh — route to /hookify.
-
-Instruction files, 1 worth tidying:
-
-4. TIDY  AGENTS.md §11 (stale)
-   What: "Fall back to the secondary account when a limit is hit" describes a manual step.
-   Evidence: the global CLAUDE.md says account switching has been automatic since 2026-11-13.
-   Edit: replace the three bullets with one line pointing at that section.
-
-Apply all / pick a subset / edit any?
-```
+> **1. Update the shared proof rule · Opus and Sol agree**
+>
+> AGENTS.md still requires full-size proofs. CLAUDE.md links to that file.
+> Replace the old line once with “Use a small proof for kiosk checks because the viewport is narrow.”
+>
+> Apply this change?
