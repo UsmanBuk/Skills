@@ -45,14 +45,16 @@ if [[ -e $out ]]; then
 fi
 cd "$code"
 
-# One Codex run on sentinal (~/.codex), read-only. $1 is the model (empty: Codex's own setting),
-# $2 the effort. The native binary and its flags are the ones the machine instructions give.
+# One Codex run, read-only. $1 is the model (empty: Codex's own setting), $2 the effort, $3 the
+# Codex home (empty: the caller's, ~/.codex unless an nhs chat started this). The native binary
+# and its flags are the ones the machine instructions give.
 run_codex() {
-  local model_args=() root bin
+  local model_args=() home=() root bin
   [[ -z $1 ]] || model_args=(-m "$1")
+  [[ -z ${3:-} ]] || home=(CODEX_HOME="$3")
   { read -r root; read -r bin; } < <("$HOME/.local/bin/codex-native")
   env -u CODEX_MANAGED_BY_BUN -u CODEX_MANAGED_BY_PNPM -u CODEX_MANAGED_BY_VITE_PLUS \
-    CODEX_MANAGED_PACKAGE_ROOT="$root" CODEX_MANAGED_BY_NPM=1 \
+    CODEX_MANAGED_PACKAGE_ROOT="$root" CODEX_MANAGED_BY_NPM=1 "${home[@]}" \
     "$bin" exec --skip-git-repo-check -s read-only -c model_reasoning_effort="$2" "${model_args[@]}" \
     -C "$code" -o "$out" "$prompt" < /dev/null > "$log" 2>&1
 }
@@ -76,21 +78,24 @@ if not fable and "optimus" in names:
     names.remove("optimus"); names.insert(0, "optimus")
 print(" ".join(names) or "none")' "$switcher" "$1" 2>/dev/null || true
   }
-  # Whether a Codex chat started this script: the nearest agent among the processes above it.
-  # Both run under a launcher's name (sentinal, nhs; tom, madara): Codex from its npm package's
-  # vendor folder, Claude Code from its versions folder.
-  started_by_codex() {
+  # The nearest agent among the processes above this script: codex, claude or nothing. Both run
+  # under a launcher's name (sentinal, nhs; tom, madara): Codex from its npm package's vendor
+  # folder, Claude Code from its versions folder.
+  agent_above() {
     local pid=$PPID stat comm exe
     while (( pid > 1 )); do
-      read -r stat 2>/dev/null < "/proc/$pid/stat" || return 1
+      read -r stat 2>/dev/null < "/proc/$pid/stat" || return 0
       comm="$(cat "/proc/$pid/comm" 2>/dev/null)" exe="$(readlink "/proc/$pid/exe" 2>/dev/null)" || true
       exe="${exe% (deleted)}"
-      [[ $comm != codex && ${exe##*/} != codex && $exe != */@openai/codex-*/vendor/* ]] || return 0
-      [[ $comm != claude && $exe != */claude/versions/* ]] || return 1
+      if [[ $comm == codex || ${exe##*/} == codex || $exe == */@openai/codex-*/vendor/* ]]; then echo codex; return 0; fi
+      if [[ $comm == claude || $exe == */claude/versions/* ]]; then echo claude; return 0; fi
       read -r _ pid _ <<< "${stat##*) }"
     done
-    return 1
   }
+  # Found now, before the shell that started a background run can end. With no agent above,
+  # a Codex shell's CODEX_SESSION_ID says a Codex chat started it.
+  builder="$(agent_above)"
+  [[ -n $builder || -z ${CODEX_SESSION_ID:-} ]] || builder=codex
   # "full" when sentinal is at the switch cutoff. Nothing when it has room or can't be read.
   sentinal_full() {
     python3 -c 'import json, sys, urllib.request; sys.path.insert(0, sys.argv[1]); import autoswitch as a
@@ -108,19 +113,19 @@ for m in json.load(open(sys.argv[1]))["models"]:
     v = re.fullmatch(r".*?(\d+(?:\.\d+)*)-astra", m.get("slug", ""))
     if v and m.get("visibility") == "list":
         found.append((tuple(map(int, v[1].split("."))), m["slug"]))
-print(max(found)[1] if found else "")' "${CODEX_HOME:-$HOME/.codex}/models_cache.json" 2>/dev/null || true
+print(max(found)[1] if found else "")' "$HOME/.codex/models_cache.json" 2>/dev/null || true
   }
   # Fable is out for this run ($1 says why). The plan goes to Astra on sentinal, and so do the
   # review and the verdict unless a Codex chat built the change. Exit 0: the answer is in $out.
   # Otherwise the run goes on to Opus.
   off_fable() {
-    if [[ $role == plan ]] || ! started_by_codex; then
+    if [[ $role == plan || $builder != codex ]]; then
       if [[ -n $(sentinal_full) ]]; then
         echo "fresh.sh: sentinal (Codex) is at its usage limit too." >&2
       else
         local astra; astra="$(newest_astra)"
         echo "fresh.sh: $1, so $role runs on Codex ${astra:-(its own model)} at extra high on sentinal. Say so in your report." >&2
-        if run_codex "$astra" xhigh && [[ -s $out ]]; then return 0; fi
+        if run_codex "$astra" xhigh "$HOME/.codex" && [[ -s $out ]]; then return 0; fi
         mv -f "$log" "$ticket/$role-codex.log"; rm -f "$out"
         echo "fresh.sh: the Codex run gave no answer (see $role-codex.log)." >&2
       fi
