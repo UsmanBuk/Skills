@@ -4,7 +4,10 @@
 # The answer goes to <ticket-folder>/<role>.md and the agent's log beside it. An answer from an
 # earlier run is kept as <role>-1.md, <role>-2.md and so on.
 # The prompt is prompts/<role>.md with the paths filled in. Nothing else is added to it.
-# A Claude run that hits a usage limit starts again on the next account, then on Opus.
+# A Claude run that hits a usage limit starts again on the next account. When Fable is out, the
+# plan runs on Codex's newest Astra at extra high on sentinal, and so do the Claude review and the
+# verdict unless a Codex chat started this script (its work keeps a check from Claude). Opus is
+# the last fallback: for those two after a Codex chat, when sentinal is full, or when Codex fails.
 # A Claude run on Fable has no advisor tool. A run on Opus keeps the advisor that the settings name.
 # A review or a verdict judges the commit the code folder is on when it starts, so the script
 # stops if anything there is uncommitted. Before a verdict it runs check-done.py on done.md.
@@ -38,19 +41,27 @@ if [[ -e $out ]]; then
   n=1; while [[ -e $ticket/$role-$n.md ]]; do n=$((n + 1)); done
   mv "$out" "$ticket/$role-$n.md"
   [[ ! -e $log ]] || mv "$log" "$ticket/$role-$n.log"
+  [[ ! -e $ticket/$role-codex.log ]] || mv "$ticket/$role-codex.log" "$ticket/$role-$n-codex.log"
 fi
 cd "$code"
 
-if [[ $tool == codex ]]; then
-  # The native binary and its flags are the ones the machine instructions give.
+# One Codex run on sentinal (~/.codex), read-only. $1 is the model (empty: Codex's own setting),
+# $2 the effort. The native binary and its flags are the ones the machine instructions give.
+run_codex() {
+  local model_args=() root bin
+  [[ -z $1 ]] || model_args=(-m "$1")
   { read -r root; read -r bin; } < <("$HOME/.local/bin/codex-native")
   env -u CODEX_MANAGED_BY_BUN -u CODEX_MANAGED_BY_PNPM -u CODEX_MANAGED_BY_VITE_PLUS \
     CODEX_MANAGED_PACKAGE_ROOT="$root" CODEX_MANAGED_BY_NPM=1 \
-    "$bin" exec --skip-git-repo-check -s read-only -c model_reasoning_effort="$effort" \
+    "$bin" exec --skip-git-repo-check -s read-only -c model_reasoning_effort="$2" "${model_args[@]}" \
     -C "$code" -o "$out" "$prompt" < /dev/null > "$log" 2>&1
+}
+
+if [[ $tool == codex ]]; then
+  run_codex "" "$effort"
 else
   # FRESH_MODEL names the model for this run. Without it the run is on Fable, with two exceptions
-  # below that move it to Opus.
+  # below that move it off Fable (off_fable).
   model="${FRESH_MODEL:-fable}"
   switcher="$HOME/.local/share/ai-limits"
   # The accounts with room for a model, emptiest first, as a chat picks one when it switches.
@@ -65,15 +76,68 @@ if not fable and "optimus" in names:
     names.remove("optimus"); names.insert(0, "optimus")
 print(" ".join(names) or "none")' "$switcher" "$1" 2>/dev/null || true
   }
-  accounts="$(accounts_for "$model")"
-  if [[ -z ${FRESH_MODEL:-} && $accounts == none ]]; then
-    echo "fresh.sh: Fable is out on every account, so $role runs on Opus. Say so in your report." >&2
+  # Whether a Codex chat started this script: the nearest agent among the processes above it.
+  # Both run under a launcher's name (sentinal, nhs; tom, madara): Codex from its npm package's
+  # vendor folder, Claude Code from its versions folder.
+  started_by_codex() {
+    local pid=$PPID stat comm exe
+    while (( pid > 1 )); do
+      read -r stat 2>/dev/null < "/proc/$pid/stat" || return 1
+      comm="$(cat "/proc/$pid/comm" 2>/dev/null)" exe="$(readlink "/proc/$pid/exe" 2>/dev/null)" || true
+      exe="${exe% (deleted)}"
+      [[ $comm != codex && ${exe##*/} != codex && $exe != */@openai/codex-*/vendor/* ]] || return 0
+      [[ $comm != claude && $exe != */claude/versions/* ]] || return 1
+      read -r _ pid _ <<< "${stat##*) }"
+    done
+    return 1
+  }
+  # "full" when sentinal is at the switch cutoff. Nothing when it has room or can't be read.
+  sentinal_full() {
+    python3 -c 'import json, sys, urllib.request; sys.path.insert(0, sys.argv[1]); import autoswitch as a
+with urllib.request.urlopen(a.DASHBOARD, timeout=20) as resp:
+    acc = next(x for x in json.load(resp)["accounts"] if x["tool"] == "codex" and x["name"] == "sentinal")
+if acc["status"] == "ok" and max([l["percent"] or 0 for l in acc["limits"]], default=0) >= a.THRESHOLD:
+    print("full")' "$switcher" 2>/dev/null || true
+  }
+  # The newest Astra (Codex's top tier) in Codex's own model list, so no model name is written
+  # here. Nothing when the list can't be read, and Codex then uses its own setting.
+  newest_astra() {
+    python3 -c 'import json, re, sys
+found = []
+for m in json.load(open(sys.argv[1]))["models"]:
+    v = re.fullmatch(r".*?(\d+(?:\.\d+)*)-astra", m.get("slug", ""))
+    if v and m.get("visibility") == "list":
+        found.append((tuple(map(int, v[1].split("."))), m["slug"]))
+print(max(found)[1] if found else "")' "${CODEX_HOME:-$HOME/.codex}/models_cache.json" 2>/dev/null || true
+  }
+  # Fable is out for this run ($1 says why). The plan goes to Astra on sentinal, and so do the
+  # review and the verdict unless a Codex chat built the change. Exit 0: the answer is in $out.
+  # Otherwise the run goes on to Opus.
+  off_fable() {
+    if [[ $role == plan ]] || ! started_by_codex; then
+      if [[ -n $(sentinal_full) ]]; then
+        echo "fresh.sh: sentinal (Codex) is at its usage limit too." >&2
+      else
+        local astra; astra="$(newest_astra)"
+        echo "fresh.sh: $1, so $role runs on Codex ${astra:-(its own model)} at extra high on sentinal. Say so in your report." >&2
+        if run_codex "$astra" xhigh && [[ -s $out ]]; then return 0; fi
+        mv -f "$log" "$ticket/$role-codex.log"; rm -f "$out"
+        echo "fresh.sh: the Codex run gave no answer (see $role-codex.log)." >&2
+      fi
+    fi
+    echo "fresh.sh: $1, so $role runs on Opus. Say so in your report." >&2
     model=opus accounts="$(accounts_for opus)"
+    [[ -n $accounts && $accounts != none ]] || accounts=optimus
+    return 1
+  }
+  accounts="$(accounts_for "$model")"
+  status=75  # 0 once the answer is in $out
+  if [[ -z ${FRESH_MODEL:-} && $accounts == none ]]; then
+    if off_fable "Fable is out on every account"; then status=0; fi
   elif [[ -z ${FRESH_MODEL:-} && $role == plan && $accounts != *" "* && -n $accounts ]]; then
     # Fable is the tightest limit. The last account with any left is kept for the leader's own
-    # chat, the reviews and the verdict, so the plan runs on Opus.
-    echo "fresh.sh: one account has Fable left ($accounts), kept for the leader, the reviews and the verdict, so the plan runs on Opus. Say so in your report." >&2
-    model=opus accounts="$(accounts_for opus)"
+    # chat, the reviews and the verdict, so the plan moves off Fable.
+    if off_fable "one account has Fable left ($accounts), kept for the leader, the reviews and the verdict"; then status=0; fi
   fi
   # Usage not readable: one run on optimus, as before.
   [[ -n $accounts && $accounts != none ]] || accounts=optimus
@@ -127,18 +191,15 @@ else:
     sys.exit("fresh.sh: the agent gave no answer; see its log")
 PY
   }
-  status=75
   while [[ $status == 75 ]]; do
     for account in $accounts; do
       status=0; run_on "$account" || status=$?
       [[ $status == 75 ]] || break
       echo "fresh.sh: $account is at its usage limit for $model." >&2
     done
-    # Every account refused Fable: one more round on Opus.
+    # Every account refused Fable: Codex or one more round on Opus.
     [[ $status == 75 && $model == *fable* && -z ${FRESH_MODEL:-} ]] || break
-    echo "fresh.sh: Fable is out on every account, so $role runs on Opus. Say so in your report." >&2
-    model=opus accounts="$(accounts_for opus)"
-    [[ -n $accounts && $accounts != none ]] || accounts=optimus
+    if off_fable "Fable is out on every account"; then status=0; fi
   done
   if [[ $status == 75 ]]; then
     rm -f "$out"

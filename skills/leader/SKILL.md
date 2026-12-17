@@ -150,7 +150,7 @@ A Claude Code worker sometimes shows a card under its last reply, headed "Heads 
 - **Before starting or briefing workers,** run it. Pick the first account or tool listed for each worker (most room first, "use last" accounts last). Don't put everyone on yours. Avoid nearly full short windows for long tickets.
 - **A worker stopped on a screen after its launcher moved it** to another account, because its own ran out. On "trust this folder", choose yes when it names the folder the worker was already working in. On "This session belongs to another account", choose "Copy to … and continue", then "Continue". Neither is a login. Never choose "Change login": a login, usage credits and any other trust prompt stay with the user.
 - **If a worker hits its limit with no account to switch to,** handle the wait yourself. Run `scripts/limits.py --wait` in the background (`--wait codex` for Codex, `--wait gemini` for Gemini). Tell the user the reset time once. When it prints an account, tell the worker to resume. Move the ticket to another tool only if the user called it urgent.
-- **When only one account has the strongest model left,** reserve it for yourself, reviews and verdicts. The workflow automatically plans one tier down.
+- **When only one account has the strongest model left,** reserve it for yourself, reviews and verdicts. The workflow then plans on Codex Astra, and uses Astra when Fable is out everywhere.
 
 ## A worker's question
 

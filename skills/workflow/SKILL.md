@@ -78,10 +78,11 @@ answer as `<role>-1.md`. Each one takes minutes, so run it in the background and
   cover what the ticket touches.
 - Don't start these four any other way: no subagent, no stdin-only call, no other review skill.
   (A skill you run in step 4 may start its own helpers. That is fine.)
-- A Claude run that hits a usage limit starts again on the next account by itself. When Fable
-  is out everywhere the script runs on Opus, and so does a plan when one account has Fable left
-  (kept for the leader, the reviews and the verdict). It says so as it starts: repeat that in
-  the report. If it says every account is at its limit, tell the leader and wait.
+- A Claude run that hits a usage limit starts again on the next account by itself. With Fable
+  out everywhere, or for a plan when one account has Fable left, the run goes to Codex Astra
+  (Opus when sentinal is out too, and for a Codex chat's review and verdict). It says so as it
+  starts: repeat that in the report. If it says every account is at its limit, tell the leader
+  and wait.
 
 ## Light tickets
 
