@@ -9,7 +9,7 @@
                            Gemini account), then print it and exit. Run it in the background.
 
 Reads the local usage dashboard (LIMITS_URL, default http://127.0.0.1:8787/api/usage).
-An account is full at 95%, where a chat's launcher moves it to another account. The launcher's
+An account is full at 98%, where a chat's launcher moves it to another account. The launcher's
 switcher (autoswitch.py, beside the last reading) names in LAST the accounts it uses only when
 every other one is full, however much room they have; they are listed last and marked.
 An account the dashboard can't read now (an idle one's login lapses) shows its last
@@ -25,7 +25,7 @@ from pathlib import Path
 
 URL = os.environ.get("LIMITS_URL", "http://127.0.0.1:8787/api/usage")
 LAST_GOOD = Path(os.environ.get("LIMITS_LAST_GOOD", Path.home() / ".local/share/ai-limits/last_good.json"))
-FULL = 95
+FULL = 98
 WORKERS = ("claude", "codex", "antigravity")  # the tools a worker chat runs in
 
 
