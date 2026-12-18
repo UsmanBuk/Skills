@@ -56,6 +56,10 @@ In [`skills/`](skills), for Claude Code and Codex:
   See [paired review](skills/reflect/pair.md) for local requirements.
 - [`plain`](skills/plain/SKILL.md): write or rewrite text in the manner of Simplified
   Technical English (ASD-STE100), on request: short active sentences, one name per thing.
+- [`recall`](skills/recall/SKILL.md): see Claude Code's memory for a project. `/recall` adds a
+  `Memory` folder to the project that opens the memory notes (a link, kept out of git) and shows
+  the index; `/recall find <words>` searches every project's notes. Codex can use it to read the
+  same notes. With the plugin, a start-up hook adds the link by itself (below).
 
 In [`codex/skills/`](codex/skills), for Codex only, because Claude Code has its own
 version of each or is the tool being called:
@@ -100,6 +104,23 @@ Add part of a model id as an argument (`session-start.sh opus`) and only chats o
 model lead. Start a worker with `LEADER_ROLE=worker` in its environment and the hook
 stays quiet for it. A chat that a roll call enrolled is told it is that leader's
 worker instead, including after `/clear`. Headless runs (`claude -p`) never get the note.
+
+### Recall start-up hook
+
+The Claude Code plugin turns on a start-up hook (`hooks/hooks.json`) that adds the `Memory` link
+when a chat starts in a repository's top folder, so you don't have to type `/recall`. It prints
+nothing and never stops a chat. It leaves alone headless runs (`claude -p`), other agents, a
+subfolder, a folder that isn't a repository, the home folder, a `Memory` that is already there, and
+memory that is turned off or moved by `autoMemoryDirectory`. To turn it off, set
+`RECALL_AUTO_LINK=0`, for example under `env` in `~/.claude/settings.json`.
+
+With any other install method, register it yourself, with the path your install gave the skill:
+
+```json
+{ "hooks": { "SessionStart": [ { "hooks": [
+  { "type": "command", "command": "python3 ~/.claude/skills/recall/scripts/recall.py hook" }
+] } ] } }
+```
 
 ## Install
 

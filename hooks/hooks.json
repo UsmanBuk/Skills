@@ -1,0 +1,16 @@
+{
+  "description": "recall: add the Memory link when a Claude Code chat starts in a repository's top folder",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/recall/scripts/recall.py\" hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
